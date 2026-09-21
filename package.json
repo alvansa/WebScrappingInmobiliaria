@@ -1,6 +1,6 @@
 {
   "name": "app-remates",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Aplicacion para la busqueda y entrega de resumen de remates",
   "main": "src/electron/main/main.js",
   "scripts": {
