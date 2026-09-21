@@ -98,7 +98,7 @@ class dataInmobiliaria {
                 return dataBase.data;
             }
         } catch (error) {
-            console.error(`Error al obtener metros para rol ${manzana}${predio}:`, error);
+            console.error(`Error al obtener metros para rol ${manzana}${predio}: ${error.message}`);
             console.log('Retornando nulo')
             return null;
         }
