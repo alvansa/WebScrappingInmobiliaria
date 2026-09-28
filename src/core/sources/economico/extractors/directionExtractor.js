@@ -142,6 +142,9 @@ function adaptDirectionToExcel(direction){
     //Mueve la calle/avenida al inicio de la direccion
     finalDirection = moveStreetToFront(finalDirection);
 
+    //TODO: agregar limpieza de la direccion (ej: quitar "con acceso principal por", "con acceso vehicular por", "propiedad ubicada en" etc.)
+    //finalDirection = cleanExtraWords(finalDirection);
+
     return finalDirection
 }
 
