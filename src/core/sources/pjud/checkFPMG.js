@@ -364,7 +364,7 @@ class checkFPMG {
         }
         // 2. revisar que la fecha de remate sea mayor a la fecha actual
         //FECHA limite de deuda
-        const fechaLimite = new Date('2026/07/28');
+        const fechaLimite = new Date('2026/08/30');
         const fechaRemateDate = stringToDate(dataLine.fechaRem);
 
         if(fechaRemateDate < fechaLimite  ){

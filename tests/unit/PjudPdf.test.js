@@ -13,6 +13,7 @@ const BODEGA = config.BODEGA;
 // const Causas = require('../../model/Causas');
 
 const {textoEstacionamiento1,textoHabitacional1, textoBodegaMultiple, textoEstacionamientoMultiple, textoHabitacionMultiple} = require('../textos/Avaluo');
+const AV = require('../textos/Avaluo');
 const textosGP = require('../textos/GP');
 const {diario2484, ex1341, diario1341, diario3354_1, diario3354_2} = require('../textos/diario');
 
@@ -249,6 +250,13 @@ describe('obtainComuna', () => {
         expect(resComuna).toEqual('estacion central');
     });
 
+    test('Obtener comuna con avaluo habitacional ', () => {
+        const textoNormalizado = normalizeText(AV.av111);
+        const spanishNormalization = normalizeTextSpanish(AV.av111);
+        const resComuna = extractor.district(spanishNormalization, textoNormalizado);
+        expect(resComuna).toEqual('san fernando');
+    });
+
     test('Test de comuna iquique con diario y multiples publicaciones', () => {
         const normalizeInfo = normalizeText(diario2484);
         const spanishNormalization = normalizeTextSpanish(diario2484)
@@ -256,109 +264,121 @@ describe('obtainComuna', () => {
         expect(resAnno).toEqual("iquique");
     });
 
-    test('Test con obtencion de comuna con GP', () => {
-        const normalizeInfo = normalizeText(textosGP.texto12Santiago);
-        const spanishNormalization = normalizeTextSpanish(textosGP.texto12Santiago)
-        const resAnno = extractor.district(spanishNormalization,normalizeInfo);
-        expect(resAnno).toEqual("estación central");
+
+    describe('ObtainComuna con DV', () => {
+        test('Test con obtencion en DV santiago', () => {
+            const normalizeInfo = normalizeText(textosDV.dv356);
+            const spanishNormalization = normalizeTextSpanish(textosDV.dv356);
+            const resAnno = extractor.district(spanishNormalization, normalizeInfo);
+            expect(resAnno).toEqual("santiago");
+        });
+
+        test('Test con obtencion en DV colina', () => {
+            const normalizeInfo = normalizeText(textosDV.dv1349);
+            const spanishNormalization = normalizeTextSpanish(textosDV.dv1349);
+            const resAnno = extractor.district(spanishNormalization, normalizeInfo);
+            expect(resAnno).toEqual("colina");
+        });
+
+        test('Test obtencion del DV que dice comuna de chillan y lo barnechea', () => {
+            const normalizeInfo = normalizeText(textosDV.dv10803);
+            const spanishNormalization = normalizeTextSpanish(textosDV.dv10803);
+            const resAnno = extractor.district(spanishNormalization, normalizeInfo);
+            expect(resAnno).toEqual("lo barnechea");
+        });
+
+        test('Test que dice dos comunas pero una es el domicilio y la otra es la comprada', () => {
+            const normalizeInfo = normalizeText(textosDV.dv100);
+            const spanishNormalization = normalizeTextSpanish(textosDV.dv100);
+            const resAnno = extractor.district(spanishNormalization, normalizeInfo);
+            expect(resAnno).toEqual("ñuñoa");
+        });
+
+        test('Test que tiene comuna de x, el problema antes era la coma', () => {
+            const normalizeInfo = normalizeText(textosDV.dv1602);
+            const spanishNormalization = normalizeTextSpanish(textosDV.dv1602);
+            const resAnno = extractor.district(spanishNormalization, normalizeInfo);
+            expect(resAnno).toEqual("maipú");
+        });
+
+        test('Test comuna de quilpue y vitacura del vendedor', () => {
+            const normalizeInfo = normalizeText(textosDV.dv2114);
+            const spanishNormalization = normalizeTextSpanish(textosDV.dv2114);
+            const resAnno = extractor.district(spanishNormalization, normalizeInfo);
+            expect(resAnno).toEqual("quilpué");
+        });
     });
 
-    test('Test con obtencion en DV santiago', () =>{
-        const normalizeInfo = normalizeText(textosDV.dv356);
-        const spanishNormalization = normalizeTextSpanish(textosDV.dv356)
-        const resAnno = extractor.district(spanishNormalization,normalizeInfo);
-        expect(resAnno).toEqual("santiago");
-    });
 
-    test('Test con obtencion en DV colina', () =>{
-        const normalizeInfo = normalizeText(textosDV.dv1349);
-        const spanishNormalization = normalizeTextSpanish(textosDV.dv1349)
-        const resAnno = extractor.district(spanishNormalization,normalizeInfo);
-        expect(resAnno).toEqual("colina");
-    });
+    describe('ObtainComuna con GP', () => {
+        test('Test con obtencion de comuna con GP', () => {
+            const normalizeInfo = normalizeText(textosGP.texto12Santiago);
+            const spanishNormalization = normalizeTextSpanish(textosGP.texto12Santiago);
+            const resAnno = extractor.district(spanishNormalization, normalizeInfo);
+            expect(resAnno).toEqual("estación central");
+        });
+        test('Test comuna buscado en GP', () => {
+            const normalizeInfo = normalizeText(textosGP.GP15491);
+            const spanishNormalization = normalizeTextSpanish(textosGP.GP15491);
+            const resAnno = extractor.district(spanishNormalization, normalizeInfo);
+            expect(resAnno).toEqual("santiago");
+        });
 
-    test('Test obtencion del DV que dice comuna de chillan y lo barnechea', () =>{
-        const normalizeInfo = normalizeText(textosDV.dv10803);
-        const spanishNormalization = normalizeTextSpanish(textosDV.dv10803)
-        const resAnno = extractor.district(spanishNormalization,normalizeInfo);
-        expect(resAnno).toEqual("lo barnechea");
-    });
+        test('Otra prueba de obtener la comuna en GP', () => {
+            const normalizeInfo = normalizeText(textosGP.GP1435);
+            const spanishNormalization = normalizeTextSpanish(textosGP.GP1435);
+            const resAnno = extractor.district(spanishNormalization, normalizeInfo);
+            expect(resAnno).toEqual("lota");
+        });
 
-    test('Test que dice dos comunas pero una es el domicilio y la otra es la comprada', ()=>{
-        const normalizeInfo = normalizeText(textosDV.dv100);
-        const spanishNormalization = normalizeTextSpanish(textosDV.dv100)
-        const resAnno = extractor.district(spanishNormalization,normalizeInfo);
-        expect(resAnno).toEqual("ñuñoa");
-    });
+        test('Test comuna GP viña del mar', () => {
+            const normalizeInfo = normalizeText(textosGP.textoGP5);
+            const spanishNormalization = normalizeTextSpanish(textosGP.textoGP5);
+            const resAnno = extractor.district(spanishNormalization, normalizeInfo);
+            expect(resAnno).toEqual("viña del mar");
+        });
 
-    test('Test que tiene comuna de x, el problema antes era la coma', ()=>{
-        const normalizeInfo = normalizeText(textosDV.dv1602);
-        const spanishNormalization = normalizeTextSpanish(textosDV.dv1602)
-        const resAnno = extractor.district(spanishNormalization,normalizeInfo);
-        expect(resAnno).toEqual("maipú");
-    });
+        test('Test comuna GP coquimbo', () => {
+            const normalizeInfo = normalizeText(textosGP.textoGP4);
+            const spanishNormalization = normalizeTextSpanish(textosGP.textoGP4);
+            const resAnno = extractor.district(spanishNormalization, normalizeInfo);
+            expect(resAnno).toEqual("coquimbo");
+        });
 
-    test('Test comuna de quilpue y vitacura del vendedor', ()=>{
-        const normalizeInfo = normalizeText(textosDV.dv2114);
-        const spanishNormalization = normalizeTextSpanish(textosDV.dv2114)
-        const resAnno = extractor.district(spanishNormalization,normalizeInfo);
-        expect(resAnno).toEqual("quilpué");
-    });
+        test('Test comuna GP la florida', () => {
+            const normalizeInfo = normalizeText(textosGP.textoGP3);
+            const spanishNormalization = normalizeTextSpanish(textosGP.textoGP3);
+            const resAnno = extractor.district(spanishNormalization, normalizeInfo);
+            expect(resAnno).toEqual("la florida");
+        });
 
-    test('Test comuna buscado en GP', ()=>{
-        const normalizeInfo = normalizeText(textosGP.GP15491);
-        const spanishNormalization = normalizeTextSpanish(textosGP.GP15491)
-        const resAnno = extractor.district(spanishNormalization,normalizeInfo);
-        expect(resAnno).toEqual("santiago");
-    });
+        test('Test comuna GP teno', () => {
+            const normalizeInfo = normalizeText(textosGP.textoGP2);
+            const spanishNormalization = normalizeTextSpanish(textosGP.textoGP2);
+            const resAnno = extractor.district(spanishNormalization, normalizeInfo);
+            expect(resAnno).toEqual("teno");
+        });
 
-    test('Otra prueba de obtener la comuna en GP', ()=>{
-        const normalizeInfo = normalizeText(textosGP.GP1435);
-        const spanishNormalization = normalizeTextSpanish(textosGP.GP1435)
-        const resAnno = extractor.district(spanishNormalization,normalizeInfo);
-        expect(resAnno).toEqual("lota");
-    });
+        test('Test comuna GP null', () => {
+            const normalizeInfo = normalizeText(textosGP.textoGP1);
+            const spanishNormalization = normalizeTextSpanish(textosGP.textoGP1);
+            const resAnno = extractor.district(spanishNormalization, normalizeInfo);
+            expect(resAnno).toBeNull();
+        });
 
-    test('Test comuna GP viña del mar', () => {
-        const normalizeInfo = normalizeText(textosGP.textoGP5);
-        const spanishNormalization = normalizeTextSpanish(textosGP.textoGP5)
-        const resAnno = extractor.district(spanishNormalization,normalizeInfo);
-        expect(resAnno).toEqual("viña del mar");
-    });
+        test('Test comuna GP la serena', () => {
+            const normalizeInfo = normalizeText(textosGP.GP299);
+            const spanishNormalization = normalizeTextSpanish(textosGP.GP299);
+            const resAnno = extractor.district(spanishNormalization, normalizeInfo);
+            expect(resAnno).toEqual('la serena');
+        });
 
-    test('Test comuna GP coquimbo', () => {
-        const normalizeInfo = normalizeText(textosGP.textoGP4);
-        const spanishNormalization = normalizeTextSpanish(textosGP.textoGP4)
-        const resAnno = extractor.district(spanishNormalization,normalizeInfo);
-        expect(resAnno).toEqual("coquimbo");
-    });
-
-    test('Test comuna GP la florida', () => {
-        const normalizeInfo = normalizeText(textosGP.textoGP3);
-        const spanishNormalization = normalizeTextSpanish(textosGP.textoGP3)
-        const resAnno = extractor.district(spanishNormalization,normalizeInfo);
-        expect(resAnno).toEqual("la florida");
-    });
-
-    test('Test comuna GP teno', () => {
-        const normalizeInfo = normalizeText(textosGP.textoGP2);
-        const spanishNormalization = normalizeTextSpanish(textosGP.textoGP2)
-        const resAnno = extractor.district(spanishNormalization,normalizeInfo);
-        expect(resAnno).toEqual("teno");
-    });
-
-    test('Test comuna GP null', () => {
-        const normalizeInfo = normalizeText(textosGP.textoGP1);
-        const spanishNormalization = normalizeTextSpanish(textosGP.textoGP1)
-        const resAnno = extractor.district(spanishNormalization,normalizeInfo);
-        expect(resAnno).toBeNull();
-    });
-
-    test('Test comuna GP la serena', () => {
-        const normalizeInfo = normalizeText(textosGP.GP299);
-        const spanishNormalization = normalizeTextSpanish(textosGP.GP299)
-        const resAnno = extractor.district(spanishNormalization,normalizeInfo);
-        expect(resAnno).toEqual('la serena');
+        test('Test comuna GP valparaiso', () => {
+            const normalizeInfo = normalizeText(textosGP.GP1482);
+            const spanishNormalization = normalizeTextSpanish(textosGP.GP1482);
+            const comuna = extractor.district(spanishNormalization, normalizeInfo);
+            expect(comuna).toEqual('valparaíso');
+        });
     });
 });
 
@@ -380,81 +400,86 @@ describe('ObtainAnno', () => {
 
     // });
 
-    test('Test de anno con DV ', () => {
-        const normalizeInfo = normalizeText(textosDV.dv356);
-        const resAnno = extractor.buyYear(normalizeInfo);
-        expect(resAnno).toEqual('2021');
+    describe('ObtainAnno con DV', () => {
+        test('Test de anno con DV ', () => {
+            const normalizeInfo = normalizeText(textosDV.dv356);
+            const resAnno = extractor.buyYear(normalizeInfo);
+            expect(resAnno).toEqual('2021');
+        });
+
+        test('test negativo null, con lectura GP', () => {
+            const normalizeInfo = normalizeText(textosGP.textoGP1);
+            const resAnno = extractor.buyYear(normalizeInfo);
+            expect(resAnno).toBeNull();
+        });
+
+        test('Lectura de texto null', () => {
+            const resAnno = extractor.buyYear(null);
+            expect(resAnno).toBeNull();
+        });
+
+        test('Caso donde aparece el ano de inscripcion y el ano de vigencia', () => {
+            const info = normalizeText(textosDV.dv3857);
+            const anno = extractor.buyYear(info);
+            expect(anno).toEqual('2014');
+        });
+
+        test('Obtener anno de DV el anno con punto', () => {
+            const info = normalizeText(textosDV.dv1750);
+            const anno = extractor.buyYear(info);
+            expect(anno).toEqual('2.020');
+        });
+        test('Obtener anno de DV 2', () => {
+            const info = normalizeText(textosDV.dv212);
+            const anno = extractor.buyYear(info);
+            expect(anno).toEqual('2.019');
+        });
+
+        test('Obtener el anno de registro de propiedad con parentesis', () => {
+            const info = normalizeText(textosDV.dv4991);
+            const anno = extractor.buyYear(info);
+            expect(anno).toEqual('2023');
+        });
+
+        test('Obtener el anno de un DV que aparecia 3430', () => {
+            const info = normalizeText(textosDV.dv11840);
+            const anno = extractor.buyYear(info);
+            expect(anno).toEqual('2016');
+        });
+
+        test('Obtener el anno de un DV que tiene dos annos asociados a la compra', () => {
+            const info = normalizeText(textosDV.dv9404);
+            const anno = extractor.buyYear(info);
+            expect(anno).toEqual(2015);
+        });
+
+        test('Obtener el null de un DV que se confundio con el anno', () => {
+            const info = normalizeText(textosDV.dv35);
+            const anno = extractor.buyYear(info);
+            expect(anno).toBeNull();
+        });
     });
 
-    test('test negativo null, con lectura GP', () =>{
-        const normalizeInfo = normalizeText(textosGP.textoGP1);
-        const resAnno = extractor.buyYear(normalizeInfo);
-        expect(resAnno).toBeNull();
+    describe('ObtainAnno con Extracto', () => {
+        test('Obtener el anno de registro de propiedad de conservador', () => {
+            const info = normalizeText(ex800);
+            const anno = extractor.buyYear(info);
+            expect(anno).toEqual('2005');
+        });
+
+        test('Obtener el anno con punto de conservador', () => {
+            const info = normalizeText(ex2240);
+            const anno = extractor.buyYear(info);
+            expect(anno).toEqual('2.020');
+        });
+
+        test('Obtener el anno de registro de propiedad de un extracto', () => {
+            const info = normalizeText(ex2226);
+            const anno = extractor.buyYear(info);
+            expect(anno).toEqual('2017');
+        });
     });
 
-    test('Lectura de texto null', () => {
-        const resAnno = extractor.buyYear(null);
-        expect(resAnno).toBeNull();
-    });
-
-    test('Caso donde aparece el ano de inscripcion y el ano de vigencia', ()=>{
-        const info = normalizeText(textosDV.dv3857);
-        const anno = extractor.buyYear(info);
-        expect(anno).toEqual('2014');
-    });
-
-    test('Obtener anno de DV el anno con punto',()=>{
-        const info = normalizeText(textosDV.dv1750);
-        const anno = extractor.buyYear(info);
-        expect(anno).toEqual('2.020');
-    });
-    test('Obtener anno de DV 2',()=>{
-        const info = normalizeText(textosDV.dv212);
-        const anno = extractor.buyYear(info);
-        expect(anno).toEqual('2.019');
-    });
-
-    test('Obtener el anno de registro de propiedad con parentesis',()=>{
-        const info = normalizeText(textosDV.dv4991);
-        const anno = extractor.buyYear(info);
-        expect(anno).toEqual('2023');
-    });
-
-    test('Obtener el anno de registro de propiedad de conservador',()=>{
-        const info = normalizeText(ex800);
-        const anno = extractor.buyYear(info);
-        expect(anno).toEqual('2005');
-    });
-
-    test('Obtener el anno con punto de conservador',()=>{
-        const info = normalizeText(ex2240);
-        const anno = extractor.buyYear(info);
-        expect(anno).toEqual('2.020');
-    });
-
-    test('Obtener el anno de registro de propiedad de un extracto',()=>{
-        const info = normalizeText(ex2226);
-        const anno = extractor.buyYear(info);
-        expect(anno).toEqual('2017');
-    });
-
-    test('Obtener el anno de un DV que aparecia 3430',()=>{
-        const info = normalizeText(textosDV.dv11840);
-        const anno = extractor.buyYear(info);
-        expect(anno).toEqual('2016');
-    });
-
-    test('Obtener el anno de un DV que tiene dos annos asociados a la compra',()=>{
-        const info = normalizeText(textosDV.dv9404);
-        const anno = extractor.buyYear(info);
-        expect(anno).toEqual(2015);
-    });
-
-    test('Obtener el null de un DV que se confundio con el anno',()=>{
-        const info = normalizeText(textosDV.dv35);
-        const anno = extractor.buyYear(info);
-        expect(anno).toBeNull();
-    });
 });
 
 describe('ObtainMontoMinimo', () => {

@@ -1,5 +1,13 @@
 const { comunas} = require('#models/caso/datosLocales.js');
+const { normalizeText } = require('#utils/textNormalizers.js');
 
+const listaPreFrases = [
+    "comuna de ",
+    "comuna ",
+    "comuna y provincia de ",
+    "comuna\\s*:\\s*",
+    // 'en '
+];
 // Obtiene la comuna del remate a base de una lista de comunas.
 function extractDistrict(data, isPjud = false, isDebug = false) {
     // console.log("Data en getComuna:  :)", data);
@@ -11,13 +19,6 @@ function extractDistrict(data, isPjud = false, isDebug = false) {
         console.log(`Esta activado el modo pjud = ${isPjud}`);
     }
     // if(isDebug) console.log("Data normalizada en getComuna: ",dataNormalizada);
-    const listaPreFrases = [
-        "comuna de ",
-        "comuna ",
-        "comuna y provincia de ",
-        "comuna: ",
-        // 'en '
-    ];
     // if (!isPjud) {
         const listaExtra = [
             "conservador de bienes raíces de ",
@@ -35,18 +36,9 @@ function extractDistrict(data, isPjud = false, isDebug = false) {
 
         for (let comuna of comunas) {
             comuna = comuna.toLowerCase()
-            const comunaPreFrase = preFrase + comuna;
-            const regexComuna = new RegExp(`${preFrase}${comuna}(\\b|,|\\s)`, 'i');
-            const comunaSinEspacio = comunaPreFrase.replace(/\s*/g, '');
 
             const fraseNoValida = new RegExp(`domiciliad[oa]\\s*en\\s*la\\s*comuna\\s*de\\s*${comuna}`, 'i');
-
-            // if(comuna === 'rancagua' && isDebug){
-            //     console.log("Comuna encontrada: ",regexComuna, regexComuna.test(dataNormalizada));
-            //     console.log(`Probadno con comuna ${comuna} y es ${fraseNoValida.test(dataNormalizada)}`);
-            // }
-            if ((regexComuna.test(dataNormalizada) || dataNormalizada.includes(comunaSinEspacio)) && !fraseNoValida.test(dataNormalizada)) {
-
+            if(checkComunaInData(dataNormalizada, comuna, preFrase) && !fraseNoValida.test(dataNormalizada)) {
                 return comuna;
             }
         }
@@ -59,6 +51,30 @@ function extractDistrict(data, isPjud = false, isDebug = false) {
         }
     }
     return null;
+}
+
+function checkComunaInData(data, comuna, preFrase) {
+    const regexComuna = new RegExp(`${preFrase}${comuna}(\\b|,|\\s)`, 'i');
+    if(comuna == 'san fernando'){
+        console.log("Comuna encontrada: ",regexComuna, regexComuna.test(data));
+    }
+    if(regexComuna.test(data)) {
+        return true;
+    }
+
+    const comunaPreFrase = preFrase + comuna;
+    const comunaSinEspacio = comunaPreFrase.replace(/\s*/g, '');
+    if(data.includes(comunaSinEspacio)){
+        return true;
+    }
+
+    const comunaNormalizada = normalizeText(comuna);
+    const comunaNormalizadaPreFrase = preFrase + comunaNormalizada;
+    if(data.includes(comunaNormalizadaPreFrase)){
+        return true;
+    }
+
+    return false;
 }
 
 module.exports = {extractDistrict}

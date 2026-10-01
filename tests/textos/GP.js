@@ -1261,6 +1261,64 @@ Emito con firma electrónica avanzada (ley No19.799, de 2002) AA de
 Certificado Nro 614572.- Verifique validez en www.fojas.cl .-
 Pag: 2/2l`;
 
+const GP1482 = `CERTIFICADO DE HIPOTECAS Y GRAVAMENES
+INTERDICCIONES Y PROHIBICIONES DE ENAJENAR, LITIGIOS
+Y BIEN FAMILIAR
+Folio Nro: 73893.- Carátula Nro:9699671.-
+I.- Singularización del inmueble :
+Ubicación: 
+DEPARTAMENTO N° 508, del quinto piso, con acceso principal por calle
+Vega N° 792, Edificio Vega del Condominio Esmeralda, plano N° 1082
+del año 1999.
+Comuna: 
+VALPARAISO
+II.- Individualización propietario vigente: (1)
+1.- SOZA CARDENAS SILVIA KARINA Rut: 8.170.570-4
+Inscripción: Fs.564 Nro 887 de 2020 , Registro de Propiedad
+Fecha Inscripción: 20/02/2020
+III.-Limitaciones al dominio durante los ultimos 30 años, revisados los índices desde
+21/04/1996 hasta 21/04/2026:
+Registro de Hipotecas y Gravamenes: (3)
+1.- Clase Inscripción.: REGLAMENTO DE COPROPIEDAD
+Inscripción: Fs.601 Nro 508 de 1999 Fecha Inscripción: 06/04/1999
+2.- Clase Inscripción.: MODIFICACION DE REGLAMENTO DE
+COPROPIEDAD
+Inscripción: Fs.814 Nro 719 de 1999 Fecha Inscripción: 25/05/1999
+Conservador de Bienes Raíces de Valparaiso , 21 Abril de 2026
+Cantidad páginas documento: 2
+Emito con firma electrónica avanzada (ley No19.799, de 2002) AA de
+13/10/2006 de la Excma. Corte Suprema.-
+Certificado Nro 2452748.- Verifique validez en www.fojas.cl .-
+Pag: 1/2
+Firmado digitalmente por:RICARDO FEDERICO VALDERRAMA LATHROP
+Fecha: 21.04.2026 12:31 Razón: Conservador de Bienes Raices de Valparaiso
+Ubicación: Valparaiso - Chile
+3.- Clase Inscripción.: HIPOTECA
+Constituyente: SILVIA KARINA, SOZA CARDENAS.
+Acreedor: BANCO CREDITO E INVERSIONES
+Inscripción: Fs.2682 Nro 2455 de 2010 Fecha Inscripción: 20/12/2010
+Registro de Interdicciones y Prohibiciones: (2)
+1.- Clase inscripción: PROHIBICION
+Constituyente: SILVIA KARINA, SOZA CARDENAS.
+Acreedor: BANCO CREDITO E INVERSIONES
+Inscripción: Fs.2276v Nro 3490 de 2010 Fecha Inscripción: 20/12/2010
+2.- Clase inscripción: EMBARGO
+Deudor: SILVIA KARINA SOZA CARDENAS.
+Acreedor: BANCO DE CREDITO E INVERSIONES
+3° JUZGADO CIVIL DE VALPARAISO . Rol: C-1482-2024
+Inscripción: Fs.1659 Nro 2095 de 2025 Fecha Inscripción: 09/07/2025
+IV.- Litigios.:
+No registra Anotaciones o Inscripciones.-
+V.- Bien Familiar (Ley 19335):
+No registra anotaciones.-
+Valparaiso, veintiuno de Abril del año dos mil veintiséis.- ASE
+Conservador de Bienes Raíces de Valparaiso , 21 Abril de 2026
+Cantidad páginas documento: 2
+Emito con firma electrónica avanzada (ley No19.799, de 2002) AA de
+13/10/2006 de la Excma. Corte Suprema.-
+Certificado Nro 2452748.- Verifique validez en www.fojas.cl .-
+Pag: 2/2`;
+
 module.exports = {
     textoGP1, 
     textoGP2, 
@@ -1285,5 +1343,6 @@ module.exports = {
     GP6782,
     GP5424,
     DVGP1082,
-    gp_sin_anotaciones
+    gp_sin_anotaciones,
+    GP1482,
 };
