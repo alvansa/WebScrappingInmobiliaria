@@ -56,6 +56,8 @@ const PJUD = 2;
 const LIQUIDACIONES = 3;
 const SHOW_MODE = false;
 
+const NORMAL = 0;
+
 console.log('Main loaded succefully')
 class MainApp{
     constructor(){
@@ -476,7 +478,7 @@ class MainApp{
 }
 
 async function consultaCausa(caso){
-    const consultaCausa = new ConsultaCausaPjud(PlaywrightManager, caso, this.mainWindow, this.type);
+    const consultaCausa = new ConsultaCausaPjud(PlaywrightManager, caso, this.mainWindow, NORMAL );
     const result = await consultaCausa.getConsulta();
     return result;
 }

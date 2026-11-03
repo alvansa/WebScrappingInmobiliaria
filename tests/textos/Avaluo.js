@@ -169,6 +169,8 @@ Por Orden del Director
 CERTIFICADO GRATUITO
 `;
 
+const av111 = 'pagina 1 de 1 folio: v741918 codigo de verificacion: 6fdd78df-31f7-4bd1-a77d-4a9d5d48b935 fecha de emision: 22 de septiembre de 2025 este certificado tiene una validez de: 30 dias a partir de su emision certificado de avaluo fiscal avaluos en pesos del segundo semestre de 2025 comuna : san fernando numero de rol de avaluo : 00414-00170 direccion : bajo las penas lote 30 puente negro destino del bien raiz : sitio eriazo avaluo total :$ 35.159.823 avaluo exento de impuesto :$ 0 avaluo afecto a impuesto :$ 35.159.823 nota importante: el avaluo que se indica ha sido determinado segun el procedimiento de tasacion fiscal para el calculo del impuesto territorial, de acuerdo a la legislacion vigente, y por tanto no corresponde a una tasacion comercial de la propiedad. por orden del director certificado gratuito';
+
 module.exports = {
     textoEstacionamiento1,
     textoHabitacional1, 
@@ -179,5 +181,6 @@ module.exports = {
     av1028, 
     av3025,
     av2443,
-    av1065
+    av1065,
+    av111
 }

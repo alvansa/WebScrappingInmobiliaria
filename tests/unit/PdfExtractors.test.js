@@ -9,6 +9,7 @@ const GP = require('../textos/GP');
 const AR = require('../textos/ActaRemate');
 const DV = require('../textos/DV');
 const EX = require('../textos/Extracto');
+const DM = require('../textos/DM');
 //TODO: Agregar test de Demandas
 // const DM = require('../textos/DM');
 
@@ -299,3 +300,37 @@ describe('Test para obtener la deuda de la demanda, sea hipoteca o pagare', ()=>
         });
     })
 })
+
+describe('Test para obtener el tipo de documento', ()=>{
+    describe('Avaluos', ()=>{
+        // test('Test para obtener el tipo de documento de avaluo', async () => {
+        //     const textTest = await loadFile('Avaluos', 'av7156');
+        //     const norm = normalizeText(textTest);
+        //     const docType = extractor.documentType(norm);
+        //     expect(docType).toBe('AF');
+        // });
+
+        test('Test para asegurar que la demanda no sea AF', async () => {
+            const textTest = await loadFile('Demandas', 'dm943');
+            const norm = normalizeText(textTest);
+            const docType = extractor.documentType(norm);
+            expect(docType).not.toBe('AF');
+        })
+
+        test('Test para asegurar que la demanda no sea AF', async () => {
+            const textTest = DM.dm943;
+            // const norm = normalizeText(textTest);
+            const docType = extractor.documentType(textTest);
+            expect(docType).not.toBe('AF');
+        })
+        
+
+    });
+
+    // test('Test para obtener el tipo de documento de demanda', async ()=>{
+    //     const textTest = await loadFile('Demandas','dm943');
+    //     const norm = normalizeText(textTest);
+    //     const docType = extractor.pdfType(norm);
+    //     expect(docType).toBe('DM');
+    // });
+});

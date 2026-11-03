@@ -105,8 +105,6 @@ function convertWordToNumbers(stringNumber) {
   const parts = normalized.split(/\s+|y/); // Separar por espacios o "y"
   for (let i = 0; i < parts.length; i++) {
     const part = parts[i];
-    // if(part == 'cero') continue;
-    // console.log("part: ", part)
     
     // 1. Procesar unidades especiales (16-29)
     if (numberMap.specialTens[part]) {

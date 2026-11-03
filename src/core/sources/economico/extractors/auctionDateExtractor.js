@@ -26,7 +26,7 @@ const PATTERNS = [
     { re: new RegExp(`\\d{1,2}º?\\s*(?:de\\s+)?(?:${MESES})\\s*(?:del?\\s+)?(?:año\\s+)?\\d{4}`, 'i'), group: 0 },
 
     // "14 octubre 2025" | "21 de octubre de 2025" | "21 de octubre del año 2025"
-    { re: new RegExp(`\\d{1,2}º?\\s*(?:de\\s+)?(?:${MESES})`, 'i'), group: 0 },
+    { re: new RegExp(`\\d{1,2}º?°?\\s*(?:de\\s+)?(?:${MESES})`, 'i'), group: 0 },
 
     // "veinticinco de septiembre de dos mil veinticinco"
     { re: new RegExp(`(?:(?:${DIAS_SEMANA})\\s+)?[a-zñáéíóú]+\\s+de\\s+(?:${MESES})\\s+de\\s+${ANNO_PALABRAS}`, 'i'), group: 0 },

@@ -8,38 +8,25 @@ const { readFileSync } = require('fs');
 const os = require('os');
 
 const logger = require('#utils/logger.js');
-
 require('dotenv').config();
-
 
 const EnvLoader = require('#utils/EnvLoader.js');
 
-
 // The scope for reading spreadsheets.
 const SCOPES = ['https://www.googleapis.com/auth/spreadsheets.readonly'];
-
 
 class SpreadSheetManager {
 
     static async processData(isDev=false) {
         try {
-            let data = null;
             if(!isDev){
-                data = await this.obtainOnlineData();
+                const data = await this.obtainOnlineData();
                 return {
                     result: true,
                     data: data
                 }
             }else{
-                const filePath = path.join(__dirname, 'data.json');
-
-                if (!fs.existsSync(filePath)) {
-                    logger.error(`❌ Archivo data.json no encontrado en: ${filePath}`);
-                }else{
-                    logger.debug("El archivo si existe")
-                }
-                data = readFileSync(filePath, 'utf8');
-                data = JSON.parse(data); 
+                const data = await this.localData();
                 return {
                     result: true,
                     data: data
@@ -51,6 +38,25 @@ class SpreadSheetManager {
         }
     }
 
+    static obtainOnlineDataNew() {
+        // Si ya hay una descarga en curso, todos esperan la misma promesa
+        this._inFlight ??= this._obtain().finally(() => { this._inFlight = null; });
+        return this._inFlight;
+    }
+
+    static async _obtain() {
+        const spreadsheetId = EnvLoader.get('SPREADSHEET_ID');
+        if (!spreadsheetId) throw new Error('SPREADSHEET_ID no está definido en las variables de entorno.');
+
+        const auth = await this.getAuthorizedClient();
+        try {
+            return await this.fetchRows(auth, spreadsheetId);
+        } catch (error) {
+            if (!this.isAuthError(error)) throw error;
+            await this.deleteSavedToken();                         // refresh token muerto
+            return this.fetchRows(await this.interactiveLogin(), spreadsheetId);
+        }
+    }
 
     static async obtainOnlineData() {
         EnvLoader.load();
@@ -142,6 +148,25 @@ class SpreadSheetManager {
       }
     }
   }
+
+    static async localData() {
+        let data;
+        const filePath = path.join(__dirname, 'data.json');
+
+        if (!fs.existsSync(filePath)) {
+            logger.error(`❌ Archivo data.json no encontrado en: ${filePath}`);
+        } else {
+            logger.debug("El archivo si existe");
+        }
+        data = readFileSync(filePath, 'utf8');
+        data = JSON.parse(data);
+        return {
+            result: true,
+            data: data
+        };
+
+    }
+
 }
 
 

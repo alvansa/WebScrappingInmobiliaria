@@ -69,9 +69,14 @@ class PdfProccess{
             caso.direccionEstacionamiento = extractors.address(text,ESTACIONAMIENTO);
         }
         if(!caso.comuna || docType == 'AF'){
+            // console.log('-------------------------------')
+            // console.log(`caso.comuna: ${caso.comuna}, docType: ${docType} condicional : ${!caso.comuna || docType == 'AF'}`);
+            // console.log("Texto donde obtiene la comuna: ",text)
             const comuna = extractors.district(spanishText, text);
             this.logNewInfo('Comuna', comuna);
             caso.comuna = comuna;
+            // console.log(`Comuna obtenida ${comuna} y comuna fijada : ${caso.comuna}`);
+            // console.log('-------------------------------')
         }
 
     }

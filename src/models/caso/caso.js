@@ -169,7 +169,9 @@ class Caso{
     }
 
     set comuna(comuna){
-        this.#comuna = comuna;
+        if(comuna != null){
+            this.#comuna = comuna;
+        }
     }
 
     set foja(foja){
