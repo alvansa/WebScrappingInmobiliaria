@@ -1,8 +1,20 @@
 const convertWordToNumbers = require('#utils/convertWordToNumbers.js');
 const logger = require('#utils/logger.js');
+const { comunas } = require('#models/caso/datosLocales.js');
+const { cleanDirection, separarCalle, REGEX_CALLE } = require('./directionClean.js');
 const { isNumber } = require('puppeteer-core');
 
 let isDev = false;
+
+// "comuna de <nombre>" tomando el nombre completo de la comuna (San Pedro de la Paz, Las Condes...)
+// y no solo la primera palabra. Las comunas más largas se prueban primero.
+const COMUNAS_ALTERNATIVAS = [...new Set(comunas.map(c => c.toLowerCase()))]
+    .sort((a, b) => b.length - a.length)
+    .map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'))
+    .join('|');
+const REGEX_COMUNA = new RegExp(`comuna(?:\\s*de)?\\s*(?:${COMUNAS_ALTERNATIVAS}|\\w{1,})`, 'i');
+
+const REGEX_VEHICULO = /\b(?:station\s+wagon|veh[ií]culos?|camioneta|motocicleta|placa\s+[a-z]{2,4}\.?\d{2,4}|marca\s+\S+\s+modelo)\b/i;
 
 const NUMBER_CONFIG = {
     keywords: new Set(['numero', 'número', 'num', 'nro','n°', 'dp', 'bod', 'est']),
@@ -16,14 +28,20 @@ const NUMBER_CONFIG = {
 };
 
 function extractDirection(data) {
+    // Remates de vehículos u otros bienes muebles: no tienen dirección de inmueble
+    if (REGEX_VEHICULO.test(data)) {
+        return null;
+    }
     const dataNormalizada = data
         .replace(/(\d+)\.(\d+)/g, '$1$2') // Elimina puntos en números (ej. 1.000 -> 1000)
         // .replace(/registro\s*(?:de\s*)?propiedad\s*/i," ")    
         .toLowerCase();
 
-    const palabrasClave = ['propiedad', 'inmueble', 'departamento', 'casa', 'parcela'];
-    const regexComuna = /comuna(?:\s*de)?\s*\w{1,}/i;
-    const regexEndByRegion = /regi[oó]n\s*de\s*\w{1,}/i;
+    // Los anclas nuevos van al final para no alterar los avisos que ya se resolvían con los anteriores.
+    const palabrasClave = ['propiedad', 'inmueble', 'departamento', 'casa', 'parcela',
+        'oficinas?(?!\\s+judicial)', 'local', 'sitio', 'bodega', 'lote', 'estacionamiento'];
+    const regexComuna = REGEX_COMUNA;
+    const regexEndByRegion = /regi[oó]n\s*de\s*[\wáéíóúñü]{1,}/i;
     const regexConservador = /del\s*conservador\s*de\s*bienes\s*ra[ií]ces/i
     const regexPunto = /\./i;
     const direcciones = [];
@@ -36,8 +54,11 @@ function extractDirection(data) {
         regexPunto
     ]
 
+    // Se junta el candidato de cada ancla y se prefiere el que contenga una calle con número;
+    // si ninguno la tiene, el primero (comportamiento anterior).
+    const candidatos = [];
     for (let palabra of palabrasClave) {
-        const regex = new RegExp(`(?<!registro de )${palabra}`, 'g');
+        const regex = new RegExp(`(?<!registro de )\\b${palabra}\\b`, 'g');
         const match = regex.exec(dataNormalizada);
 
         if (!match) {
@@ -54,15 +75,42 @@ function extractDirection(data) {
         for(let regex of regexFinales){
             direccionFinal = obtainFinalDirection(direccionTemporal, regex)
             if(direccionFinal){
-                return direccionFinal
+                candidatos.push(direccionFinal);
+                break;
             }
         }
+        if (candidatos.length && separarCalle(candidatos.at(-1))) {
+            return candidatos.at(-1);
+        }
+    }
+
+    // Ningún ancla dio una calle: se busca la calle directamente en el aviso (p.ej. "... ubicado en calle X n° 5")
+    const desdeCalle = direccionDesdeCalle(dataNormalizada);
+    if (desdeCalle) {
+        return desdeCalle;
+    }
+    if (candidatos.length) {
+        return candidatos[0];
     }
 
     if (direcciones.length > 0) {
         return direcciones.at(-1);
     }
 
+    return null;
+}
+
+
+// Busca "calle/avd/pasaje ... n° N" en todo el aviso (ignorando la dirección del tribunal) y arma la dirección desde ahí.
+function direccionDesdeCalle(dataNormalizada) {
+    const regex = new RegExp(REGEX_CALLE.source, 'gi');
+    let match;
+    while ((match = regex.exec(dataNormalizada)) !== null) {
+        if (/hu[eé]rfanos/i.test(match[0])) continue; // dirección del tribunal
+        const tramo = dataNormalizada.substring(match.index, match.index + 260);
+        const limpia = cleanExtraWords(adaptDirectionToExcel(tramo));
+        if (limpia && limpia.length >= 8) return limpia;
+    }
     return null;
 }
 
@@ -78,7 +126,7 @@ function obtainFinalDirection(text, regex){
     if(direccionFinal.length < 60){
         return false;
     }
-    return adaptDirectionToExcel(direccionFinal);
+    return cleanExtraWords(adaptDirectionToExcel(direccionFinal));
 }
 
 function obtainIndexByRegex(text,regex){
@@ -93,7 +141,7 @@ function obtainIndexByRegex(text,regex){
 // Devuelve true si encuentra exclusion y el texto no es valido
 function isPrecededByExclusion(texto, currentIndex, indexLength) {
     const preExclusiones = ['registro de ', 'conservador de ', 'oficina de', 'cbr de','registro '];
-    const postExclusiones = [' será subastado', ' sera subastado', ' a subastarse'];
+    const postExclusiones = [' será subastado', ' sera subastado', ' a subastarse', ' inscrita', ' inscrito', ' está', ' se encuentra', ' se encuentran'];
     const textLength = texto.length;
     for (const exclusion of preExclusiones) {
         const exclusionLength = exclusion.length;
@@ -126,6 +174,8 @@ function adaptDirectionToExcel(direction){
         /^\s*(?:el\s+|la\s+|los\s+|las\s+|un\s+|una\s+)?(?:inmueble|propiedad|bien\s+(?:ra[ií]z|inmueble))\s+(?=departamento|casa|parcela|local|oficina|sitio|predio|lote|estacionamiento|bodega|dep\b|dp\b)/i,
         ''
     );
+    // Quita "inmueble ubicado en", "propiedad de", etc. cuando lo que sigue es la calle u otra descripción
+    finalDirection = finalDirection.replace(/^\s*(?:el\s+|la\s+)?(?:inmueble|propiedad)\s+(?:ubicad[oa]\s+en|de)\s+/i, '');
     const regexEstacionamiento = /derecho\s+de\s+(?:uso\s*(?:,\s*|\s+y\s+)?goc[eé]|goc[eé])(?:\s*(?:,|\s+y\s+|\s*)\s*(?:exclusivo|perpetuo|gratuito|cubierto|accesorio))*(?:\s*(?:,|\s+y\s+))?\s+(?:del?\s+)?estacionamiento\s*/i;
     const matchedEstacionamiento = finalDirection.match(regexEstacionamiento);
     if(matchedEstacionamiento){
@@ -160,6 +210,11 @@ function moveStreetToFront(direction){
 
     const match = direction.match(regexCalle);
     if(!match) return direction;
+
+    // Si antes del conector ya hay una calle con número ("calle El Portal n° 6450 ... acceso por Avenida X"),
+    // esa es la dirección del inmueble y la del acceso (del condominio) no debe pasar al inicio.
+    const antes = direction.slice(0, match.index);
+    if(new RegExp(REGEX_CALLE.source, REGEX_CALLE.flags.replace('g','')).test(antes)) return direction;
 
     const calle = match[2].trim().replace(/\s+/g, ' ');
     if(calle.length < 3 || calle.length > 100) return direction;
@@ -312,6 +367,15 @@ function replaceFloorNumber(numberPhrase){
      return null;
 }
 
+// Quita el "texto corrido" del aviso para dejar solo lo útil en la celda de dirección:
+//  - la comuna y la región del final (van en su propia columna)
+//  - muletillas: "ubicado en", "que corresponde al/a la", "correspondiente a", "inscrito a ..."
+//  - comillas y puntuación sobrante
+// Si la limpieza deja casi nada, devuelve la dirección original.
+function cleanExtraWords(direction){
+    return cleanDirection(direction, COMUNAS_ALTERNATIVAS);
+}
+
 function normalize(word){
     return word
         .normalize("NFD")
@@ -377,4 +441,4 @@ function isWordANumber(word){
         normalized: normalized
     };
 }
-module.exports = {extractDirection,changeWordsToNumbers, adaptDirectionToExcel}
+module.exports = {extractDirection,changeWordsToNumbers, adaptDirectionToExcel, cleanExtraWords}

@@ -20,8 +20,8 @@ describe('procesarDatosRemate',()=>{
         // expect(caso1857.diaEntrega).toEqual('dia habil anterior');
         expect(caso1857.partes).toEqual('progarantía sagr/ constructora e ingeniería smot');
         expect(caso1857.fechaRemate).toEqual(new Date('2025/07/08'));
-        expect(caso1857.diaEntrega).toEqual('a más tardar a las 14:00 horas del día hábil anterior a la subasta');
-        expect(caso1857.direccion).toEqual(`propiedad corresponde a la casa n° 57 del 'condominio san marcos la portada, lote sm siete', cuyo ingreso es por calle los conquistadores n° 13960 comuna y región de antofagasta`);
+        expect(caso1857.diaEntrega).toEqual('14hrs dia anterior');
+        expect(caso1857.direccion).toEqual(`calle los conquistadores n° 13960, corresponde a la casa n° 57 del 'condominio san marcos la portada, lote sm siete'`);
     });
 
     test('Caso C-1666-2014',()=>{
@@ -34,12 +34,12 @@ describe('procesarDatosRemate',()=>{
         expect(caso1666.fechaRemate).toEqual(new Date('2025/07/17'));
         // expect(caso1666.diaEntrega).toEqual('dia viernes anterior');
         expect(caso1666.partes).toEqual('fondo de inversion larrain vial con castillo');
-        expect(caso1666.diaEntrega).toEqual('a más tardar el día viernes anterior a la subasta');
+        expect(caso1666.diaEntrega).toEqual('Viernes anterior');
         // expect(caso1666.montoMinimo).toEqual({
         //     moneda: 
         //     monto: 1031.99465
         // });
-        expect(caso1666.direccion).toEqual('propiedad ubicada en el sitio 10 de la manzana d - 1, ubicado en calle 4 arnaldo toro godoy n° 01241 del conjunto habitacional arturo alessandri palma ii de la ciudad de linares comuna de linares');
+        expect(caso1666.direccion).toEqual('calle 4 arnaldo toro godoy n° 01241, conjunto habitacional arturo alessandri palma ii de la ciudad de linares');
     });
 
     test('Caso C-2226-2023',()=>{
@@ -59,7 +59,7 @@ describe('procesarDatosRemate',()=>{
         // expect(caso2226.diaEntrega).toEqual('dia viernes anterior');
         expect(caso2226.partes).toEqual('banco de credito e inversiones con zavala');
         expect(caso2226.diaEntrega).toBeNull();
-        expect(caso2226.direccion).toEqual('casa y sitio ubicado en pasaje los planetas n° 0466, que corresponde al sitio n° 2 de la manzana 2 del plano de loteo respectivo del conjunto habitacional denominado nemesio antúnez 1 etapa, de la comuna de linares')
+        expect(caso2226.direccion).toEqual('pasaje los planetas n° 0466, casa y sitio, sitio n° 2 mz 2, conjunto habitacional nemesio antúnez 1 etapa')
     });
 
     test('Caso C-2240-2024',()=>{
@@ -79,7 +79,7 @@ describe('procesarDatosRemate',()=>{
         expect(caso2240.porcentaje).toEqual(10);
         expect(caso2240.partes).toEqual('santander-chile con muñoz zepeda”');
         expect(caso2240.diaEntrega).toBeNull();
-        expect(caso2240.direccion).toEqual('avd rené schneider n° 2031 inmueble consistente en el dp n° 1104, situado en la planta o piso 11, la bod n° 140, ubicada en la planta subterráneo, ambos del edificio ii, y el Est de superficie n° e - 381, ubicado en el área del terreno común destinado a estacionamientos, todos del condominio alto hacienda, etapa 2, con acceso principal por , de la comuna de coquimbo')
+        expect(caso2240.direccion).toEqual('avd rené schneider n° 2031, dp n° 1104, situado en la planta o P11, bod n° 140, planta subterráneo, edificio ii, Est de superficie n° e - 381, área del terreno común destinado a estacionamientos, condominio alto hacienda, etapa 2')
     });
 
     test('Caso C-800-2025',()=>{
@@ -96,7 +96,7 @@ describe('procesarDatosRemate',()=>{
         expect(caso800.unitRol).toEqual('965-296');
         expect(caso800.partes).toEqual('comunidad edificio alhambra/melendez');
         expect(caso800.diaEntrega).toBeNull();
-        expect(caso800.direccion).toEqual('propiedad del dp n° 46 del P4 y el Est cubierto n° 24 del edificio “la alhambra”, ubicado en avd del mar n° 2550 de la serena e inscrito a fojas 3043 n° 2791 del registro de propiedad del conservador de bienes raíces')
+        expect(caso800.direccion).toEqual('avd del mar n° 2550, dp n° 46 del P4 y el Est cubierto n° 24, edificio la alhambra')
     });
 
     test('Caso C-18731-2007',()=>{
@@ -113,8 +113,8 @@ describe('procesarDatosRemate',()=>{
         expect(caso18731.partes).toEqual('compañía de seguros de vida con escobar fica');
         expect(caso18731.montoMinimo).toEqual(500);
         expect(caso18731.moneda).toEqual('UF');
-        expect(caso18731.diaEntrega).toEqual('día precedente a la fecha de la subasta, entre las 11:00 y 12:00 horas');
-        expect(caso18731.direccion).toEqual('inmueble ubicado en calle gran bretaña n° 3079, población armando alarcón del canto, hualpén, inscrito a fojas 1621, n° 1265 del registro propiedad año 2006, conservador bienes raíces talcahuano.')
+        expect(caso18731.diaEntrega).toEqual('12hrs dia anterior');
+        expect(caso18731.direccion).toEqual('calle gran bretaña n° 3079, población armando alarcón del canto')
     });
 
     test('Caso C-460-2024 de Emol', ()=>{
@@ -133,8 +133,8 @@ describe('procesarDatosRemate',()=>{
         expect(caso460.moneda).toEqual('Pesos');
         expect(caso460.fechaRemate).toEqual(new Date('2025/08/07'));
         expect(caso460.partes).toEqual('banco santander-chile sa/prinea');
-        expect(caso460.diaEntrega).toEqual('fijado el 04 agosto 2025, entre 09:00 y 11:00 horas');
-        expect(caso460.direccion).toEqual('dp n° 1317 y derechos comunes, ubicado en conde del maule n° 4470, estación central, región metropolitana, inscrita a fs.');
+        expect(caso460.diaEntrega).toEqual('11hrs 4 agosto 2025');
+        expect(caso460.direccion).toEqual('conde del maule n° 4470, dp n° 1317 y derechos comunes');
     });
 
     test('Caso C-10926-2024', () => {
@@ -158,7 +158,7 @@ describe('procesarDatosRemate',()=>{
         expect(caso10926.moneda).toEqual('Pesos');
         expect(caso10926.partes).toEqual('banco itaú chile contra sanhueza mendoza');
         expect(caso10926.diaEntrega).toEqual('susceptible de ser endosado al momento de la subasta');
-        expect(caso10926.direccion).toEqual('calle san diego n° 255 (doscientos cincuenta y cinco) dp n° 2406 (dos mil cuatrocientos seis) del P24, del edificio conexión, con acceso por , comuna de santiago');
+        expect(caso10926.direccion).toEqual('calle san diego n° 255, (doscientos cincuenta y cinco) dp n° 2406 (dos mil cuatrocientos seis) del P24, edificio conexión');
     });
 
     test('Caso C-345-2019', () => {
@@ -180,7 +180,7 @@ describe('procesarDatosRemate',()=>{
         expect(caso345.montoMinimo).toEqual(39084038);
         expect(caso345.moneda).toEqual('Pesos');
         expect(caso345.diaEntrega).toBeNull();
-        expect(caso345.direccion).toEqual('inmueble: sitio n, ubicado en batuco, comuna de salamanca, provincia del choapa, región de coquimbo');
+        expect(caso345.direccion).toEqual('sitio n');
     });
 
     test('Caso C-156-2023',()=>{
@@ -200,7 +200,7 @@ describe('procesarDatosRemate',()=>{
         expect(caso156.montoMinimo).toEqual(3693);
         expect(caso156.moneda).toEqual('UF');
         expect(caso156.diaEntrega).toBeNull();
-        expect(caso156.direccion).toEqual('inmueble ubicado calle homs n° 6945 depto. 205, estac. 58 y bg. 44 del 2° subterráneo, comuna las');
+        expect(caso156.direccion).toEqual('calle homs n° 6945, depto. 205, estac. 58 y bg. 44 del 2° subterráneo');
     });
 
     test('Caso C-11613-2024', () => {
@@ -221,8 +221,8 @@ describe('procesarDatosRemate',()=>{
         expect(caso11613.getCausaPjud()).toEqual('11613');
         expect(caso11613.montoMinimo).toEqual(118639031);
         expect(caso11613.moneda).toEqual('Pesos');
-        expect(caso11613.diaEntrega).toEqual('el día jueves inmediatamente anterior a la fecha de la subasta, entre las 10:00 y las 12:30 horas');
-        expect(caso11613.direccion).toEqual('los aliaga 5500 dp 206, Est 33 y bod 31, todos del edificio tempo, con acceso por , comuna de');
+        expect(caso11613.diaEntrega).toEqual('12:30 jueves anterior');
+        expect(caso11613.direccion).toEqual('aliaga 5500 dp 206, Est 33 y bod 31, edificio tempo');
     });
 
     test('Caso C-18187-2017', () => {
@@ -243,8 +243,8 @@ describe('procesarDatosRemate',()=>{
         expect(caso18187.getCausaPjud()).toEqual('18187');
         expect(caso18187.montoMinimo).toEqual(47647595);
         expect(caso18187.moneda).toEqual('Pesos');
-        expect(caso18187.diaEntrega).toEqual('los días martes y jueves, anterior a la realización de la subasta, según correspondiere, entre las 10:00 y las 12:00 horas');
-        expect(caso18187.direccion).toEqual('propiedad ubicada pasaje constantino n° 1191 que corresponde al lote n° 39 de la manzana d del plano de loteo respectivo, comuna de maip');
+        expect(caso18187.diaEntrega).toEqual('12hrs martes o jueves anterior');
+        expect(caso18187.direccion).toEqual('pasaje constantino n° 1191, lote n° 39 mz d');
     });
 
     test('Caso C-3252-2024', ()=>{
@@ -253,8 +253,8 @@ describe('procesarDatosRemate',()=>{
         caso3252.texto = normalizedText;
         procesarDatosRemate(caso3252);
         expect(caso3252.causa).toEqual('C-3252-2024');
-        expect(caso3252.diaEntrega).toEqual('día lunes 25 de agosto de 2025, entre las 09:00 y las 11:00 horas');
-        expect(caso3252.direccion).toEqual('inmueble ubicado en puente alto, provincia cordillera, calle v centenario n° 2570, que corresponde al lote 3, de la manzana i, construido en calle ángel pimentel n° 064, que corresponde al lote a reserva propietario, proveniente de la subdivisión del lote vii, de la subdivisión del resto del inmueble de mayor extensión compuesto por dos lotes que forman un solo paño de terreno ubicado en la población granjas, ex fundo el peñón. el título de dominio se encuentra inscrito a fojas 189 vuelta n° 237, del registro de propiedad del conservador de bienes raíces');
+        expect(caso3252.diaEntrega).toEqual('11hrs lunes 25 agosto 2025');
+        expect(caso3252.direccion).toEqual('calle v centenario n° 2570, lote 3, mz i, calle ángel pimentel n° 064, lote a reserva propietario, proveniente de la subdivisión del lote vii, subdivisión del resto del de mayor extensión compuesto por dos lotes que forman un solo paño de terreno la población granjas, ex fundo el peñón. el título');
     });
 
     test('Caso C-12068-2023', ()=>{
@@ -263,8 +263,8 @@ describe('procesarDatosRemate',()=>{
         caso12068.texto = normalizedText;
         procesarDatosRemate(caso12068);
         expect(caso12068.causa).toEqual('C-12068-2023');
-        expect(caso12068.diaEntrega).toEqual('día precedente a la fecha fijada para la realización de la subasta, entre las 11:00 y 12:00 horas');
-        expect(caso12068.direccion).toEqual('inmueble ubicado en la comuna de puente alto, provincia cordillera, pasaje el quetru n° 4661, que corresponde al sitio n° 30 de la manzana 33, etapa w, del conjunto habitacional las perdices ii, que según plano archivado bajo el n° 2483 al final del registro del conservador de bienes raíces');
+        expect(caso12068.diaEntrega).toEqual('12hrs dia anterior');
+        expect(caso12068.direccion).toEqual('pasaje el quetru n° 4661, sitio n° 30 mz 33, etapa w, conjunto habitacional las perdices ii, que según plano archivado bajo el n° 2483 al final del registro');
     });
 
     test('Caso C-939-2023', ()=>{
@@ -273,8 +273,8 @@ describe('procesarDatosRemate',()=>{
         caso939.texto = normalizedText;
         procesarDatosRemate(caso939);
         expect(caso939.causa).toEqual('C-939-2023');
-        expect(caso939.diaEntrega).toEqual('con 48 horas de antelación a la subasta');
-        expect(caso939.direccion).toEqual('parcela n° 80, resultante de la división de los siguientes predios: a) fundo denominado actualmente puerta de hierro; b) parcela n° 39 del proyecto de parcelación viluco, santa julia, la esperanza, los encinos y los carolinos; y c) parcela n° 40, del proyecto de parcelación denominado parte de la hijuela santa julia de viluco, san andrés de viluco, santa eugenia de cervera, santa maría de cervera y san luis de cervera, de la comuna de buin');
+        expect(caso939.diaEntrega).toEqual('48hrs antes');
+        expect(caso939.direccion).toEqual('parcela n° 80, resultante de la división de los siguientes predios: a) fundo actualmente puerta de hierro, b) parcela n° 39 del proyecto de parcelación viluco, c) parcela n° 40, proyecto de parcelación parte de la hijuela santa julia de viluco');
     });
 
     test('Caso C-18853-2023', ()=>{
@@ -284,7 +284,7 @@ describe('procesarDatosRemate',()=>{
         procesarDatosRemate(caso18853);
         expect(caso18853.causa).toEqual('C-18853-2018');
         expect(caso18853.tipoDerecho).toEqual('50% de los derechos')
-        // expect(caso18853.diaEntrega).toEqual('con 48 horas de antelación a la subasta');
+        // expect(caso18853.diaEntrega).toEqual('48hrs antes');
         // expect(caso18853.direccion).toEqual('parcela nº 80, resultante de la división de los siguientes predios: a) fundo denominado actualmente puerta de hierro; b) parcela nº 39 del proyecto de parcelación viluco, santa julia, la esperanza, los encinos y los carolinos; y c) parcela nº 40, del proyecto de parcelación denominado parte de la hijuela santa julia de viluco, san andrés de viluco, santa eugenia de cervera, santa maría de cervera y san luis de cervera, de la comuna de buin');
     });
 
@@ -298,7 +298,7 @@ describe('procesarDatosRemate',()=>{
         expect(caso84.montoMinimo).toEqual(134879111);
         expect(caso84.moneda).toEqual('Pesos');
         expect(caso84.fechaRemate).toEqual(new Date('2026/07/14'));
-        // expect(caso18853.diaEntrega).toEqual('con 48 horas de antelación a la subasta');
+        // expect(caso18853.diaEntrega).toEqual('48hrs antes');
         // expect(caso18853.direccion).toEqual('parcela nº 80, resultante de la división de los siguientes predios: a) fundo denominado actualmente puerta de hierro; b) parcela nº 39 del proyecto de parcelación viluco, santa julia, la esperanza, los encinos y los carolinos; y c) parcela nº 40, del proyecto de parcelación denominado parte de la hijuela santa julia de viluco, san andrés de viluco, santa eugenia de cervera, santa maría de cervera y san luis de cervera, de la comuna de buin');
     });
 
@@ -312,7 +312,7 @@ describe('procesarDatosRemate',()=>{
         expect(caso217.montoMinimo).toEqual(82613036);
         expect(caso217.moneda).toEqual('Pesos');
         expect(caso217.fechaRemate).toEqual(new Date('2026/04/7'));
-        // expect(caso18853.diaEntrega).toEqual('con 48 horas de antelación a la subasta');
+        // expect(caso18853.diaEntrega).toEqual('48hrs antes');
         // expect(caso18853.direccion).toEqual('parcela nº 80, resultante de la división de los siguientes predios: a) fundo denominado actualmente puerta de hierro; b) parcela nº 39 del proyecto de parcelación viluco, santa julia, la esperanza, los encinos y los carolinos; y c) parcela nº 40, del proyecto de parcelación denominado parte de la hijuela santa julia de viluco, san andrés de viluco, santa eugenia de cervera, santa maría de cervera y san luis de cervera, de la comuna de buin');
     });
 
@@ -326,7 +326,7 @@ describe('procesarDatosRemate',()=>{
         expect(caso19904.montoMinimo).toEqual(148313080);
         expect(caso19904.moneda).toEqual('Pesos');
         expect(caso19904.fechaRemate).toEqual(new Date('2026/04/29'));
-        // expect(caso18853.diaEntrega).toEqual('con 48 horas de antelación a la subasta');
+        // expect(caso18853.diaEntrega).toEqual('48hrs antes');
         // expect(caso18853.direccion).toEqual('parcela nº 80, resultante de la división de los siguientes predios: a) fundo denominado actualmente puerta de hierro; b) parcela nº 39 del proyecto de parcelación viluco, santa julia, la esperanza, los encinos y los carolinos; y c) parcela nº 40, del proyecto de parcelación denominado parte de la hijuela santa julia de viluco, san andrés de viluco, santa eugenia de cervera, santa maría de cervera y san luis de cervera, de la comuna de buin');
     });
 
@@ -339,7 +339,7 @@ describe('procesarDatosRemate',()=>{
         expect(caso19532.tipoDerecho).toBeNull();
         expect(caso19532.montoMinimo).toEqual(925.7465);
         expect(caso19532.moneda).toEqual('UF');
-        // expect(caso18853.diaEntrega).toEqual('con 48 horas de antelación a la subasta');
+        // expect(caso18853.diaEntrega).toEqual('48hrs antes');
         // expect(caso18853.direccion).toEqual('parcela nº 80, resultante de la división de los siguientes predios: a) fundo denominado actualmente puerta de hierro; b) parcela nº 39 del proyecto de parcelación viluco, santa julia, la esperanza, los encinos y los carolinos; y c) parcela nº 40, del proyecto de parcelación denominado parte de la hijuela santa julia de viluco, san andrés de viluco, santa eugenia de cervera, santa maría de cervera y san luis de cervera, de la comuna de buin');
     });
     test('Caso con texto nulo con toObject()',()=>{

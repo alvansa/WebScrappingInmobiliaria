@@ -1,10 +1,13 @@
 const Caso = require('#models/caso/caso.js');
 const extractor = require('./extractors/index.js');
 const logger = require('#utils/logger.js');
+const { normalizeAviso } = require('./extractors/normalizeAviso.js');
 
 //Funcion que procesa los datos de un remate y obtiene la informacion necesaria
 function procesarDatosRemate(caso, isDebug = false) {
-    let texto = caso.texto;
+    // Errores de tipeo del aviso ("dela", "deberáentregarse") se corrigen una vez para todos los extractores.
+    // caso.texto queda intacto.
+    let texto = normalizeAviso(caso.texto);
     if(isDebug) logger.debug(texto);
     caso.causa = extractor.causa(texto) ? extractor.causa(texto) : extractor.causaVoluntaria(texto);
     caso.juzgado = extractor.partitionJudge(texto) ? "Juez Partidor" : extractor.court(texto);

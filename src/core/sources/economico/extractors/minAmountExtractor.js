@@ -7,7 +7,10 @@ function extractMinAmount(data, isDebug = false) {
     const regexMontoMinimo = [
         `${regexPatronBase}(\\d{1,12}\\s*(?:\\.\\d{1,3})*(?:,\\d{1,10})?)\\s*\\.?-?\\s*(?:Unidades de Fomento|UF|U\\.F\\.)`,
         `${regexPatronBase}(?:Unidades de Fomento|U\\.?F\\.?)\\s*(\\d{1,12}\\s*(?:\\.\\d{1,3})*\\s*(?:,\\d{1,10})?)`,
-        `${regexPatronBase}\\$\\s*(\\d{1,3}(?:\\.\\d{3})+)`
+        `${regexPatronBase}\\$\\s*(\\d{1,3}(?:\\.\\d{3})+)`,
+        // "Postura $ 40.259.754" | "Postura mínima: $ 40.259.754". Exige que el $ siga directo a la palabra,
+        // para no tomar "realizar posturas en una suma igual o superior a $ 300.000" (incremento mínimo).
+        `\\bposturas?\\s*(?:m[íi]nimas?\\s*)?(?:inicial\\s*)?:?\\s*\\$\\s*(\\d{1,3}(?:\\.\\d{3})+)`
     ];
     const dataNormalizada = data.replace(/(\d)\s(?=\d{1,3}(?:\.\d{3})+)/g, '$1').replace(/\n/g, " ");
     const regexList = buscarOpcionesMontoMinimo(dataNormalizada, regexMontoMinimo, isDebug);
@@ -26,6 +29,7 @@ function buscarOpcionesMontoMinimo(data, regexMontoMinimo, isDebug) {
         new RegExp(regexMontoMinimo[0], "gi"),
         new RegExp(regexMontoMinimo[1], "gi"),
         new RegExp(regexMontoMinimo[2], "gi"),
+        new RegExp(regexMontoMinimo[3], "gi"),
     ];
     for (let regex of regexBuscarOpciones) {
         const posibleMonto = data.match(regex);
@@ -45,6 +49,7 @@ function buscarMontosFinal(regexList, regexMontoMinimo) {
         { regex: new RegExp(regexMontoMinimo[0], "i"), moneda: "UF" },
         { regex: new RegExp(regexMontoMinimo[1], "i"), moneda: "UF" },
         { regex: new RegExp(regexMontoMinimo[2], "i"), moneda: "Pesos" },
+        { regex: new RegExp(regexMontoMinimo[3], "i"), moneda: "Pesos" },
     ];
     for (let posibleMonto of regexList) {
         if (!esMontoValido(posibleMonto)) {
