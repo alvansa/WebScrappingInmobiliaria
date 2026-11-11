@@ -5,6 +5,7 @@ const pdfjsLib = require('pdfjs-dist/legacy/build/pdf.js');
 
 const os = require('os');
 const logger = require('#utils/logger.js');
+const { readPageItems, joinItems } = require('#utils/pdfTextItems.js');
 
 const { comunas} = require('#models/caso/datosLocales.js');
 const BoletinConcursal = require('./getBoletinConcursal.js');
@@ -334,17 +335,13 @@ class ProcesarBoletin {
                 verbosity: 0, // silencia los warnings de recuperacion (hex string invalido, etc.)
             }).promise;
 
-            let text = '';
-            let lastY = null;
+            const pagesItems = [];
             for (let i = 1; i <= doc.numPages; i++) {
                 const page = await doc.getPage(i);
-                const content = await page.getTextContent();
-                for (const item of content.items) {
-                    text += (lastY !== null && lastY !== item.transform[5] ? '\n' : '') + item.str;
-                    lastY = item.transform[5];
-                }
+                // readPageItems también reubica las tildes que las fuentes de la OJV dibujan aparte.
+                pagesItems.push(await readPageItems(page, pdfjsLib));
             }
-            return text;
+            return joinItems(pagesItems);
         } catch (error) {
             logger.error(`Error al procesar PDF: ${error.message}`);
             return null;

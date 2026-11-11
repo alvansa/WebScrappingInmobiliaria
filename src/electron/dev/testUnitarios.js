@@ -17,8 +17,20 @@ const { createExcel } = require('#exporters/excel/createExcel.js');
 const config = require('#config');
 const Economico = require('#sources/economico/Economico.js');
 const CompleteExcelInfo = require('../main/prod/CompleteExcelInfo.js');
+const { readEbook, selectParts } = require('./ebookSplitter.js');
+const { obtainCorteJuzgadoNumbers } = require('#utils/corteJuzgado.js');
 
 const LIQUIDACIONES = config.LIQUIDACIONES;
+const PJUD = config.PJUD;
+
+// Campos del Caso que llenan los extractores de pjud; se comparan antes y después de
+// cada parte del ebook para saber qué aportó cada documento.
+const CAMPOS_PJUD = [
+    'comuna', 'direccion', 'rolPropiedad', 'avaluoPropiedad', 'anno', 'montoCompra',
+    'montoMinimo', 'moneda', 'porcentaje', 'formatoEntrega', 'tipoDerecho', 'mortageBank',
+    'deudaHipotecaria', 'deudaPagare', 'rolEstacionamiento', 'avaluoEstacionamiento',
+    'direccionEstacionamiento', 'rolBodega', 'avaluoBodega',
+];
 
 
 class testUnitarios{
@@ -85,6 +97,10 @@ class testUnitarios{
             // console.log("Resultados del caso procesado por PdfProccess: ", testCase.toObject());
 
 
+        }else if(arg === 'readEbook'){
+            result = await this.readEbook(this.args[1], this.args[2]);
+            return result;
+
         }else if(arg === 'testMapas'){
             const caso1 = this.crearCasoPrueba();
             caso1.comuna = "Renca";
@@ -145,6 +161,84 @@ class testUnitarios{
         }
 
 
+    }
+
+    // Descompone el ebook de una causa en sus documentos y pasa cada uno por el mismo
+    // procesamiento que pjud aplica a un PDF descargado (PjudPdfData.processInfo).
+    async readEbook(ebookPath, options = {}) {
+        const { cuaderno = 'auto', newestFirst = true } = options;
+        const ebook = await readEbook(ebookPath);
+        const { parts, cuaderno: cuadernoElegido } = selectParts(ebook.parts, { cuaderno, newestFirst });
+        logger.info(`Ebook ${ebook.cover.rol}: ${ebook.parts.length} documentos, se procesan ${parts.length} del cuaderno "${cuadernoElegido}"`);
+
+        const caso = this.crearCasoEbook(ebook.cover);
+        const processPDF = new PjudPdfData(caso, this.mainWindow, this.devMode);
+
+        // pjud baja la demanda por separado (downloadDemanda) y la procesa al final, después de recorrer Historia.
+        const demanda = ebook.parts.find((p) => /ingreso demanda/i.test(p.titulo));
+        const cola = demanda && !parts.includes(demanda) ? [...parts, demanda] : parts;
+
+        const pasos = [];
+        let aceptadas = 0;
+        for (const part of cola) {
+            const antes = this.snapshotCaso(caso);
+            const aceptada = Boolean(processPDF.processInfo(part.text));
+            const cambios = this.diffSnapshots(antes, this.snapshotCaso(caso));
+            if (aceptada) aceptadas++;
+
+            const etiqueta = `folio ${part.folio} (${part.numero}) ${part.titulo}`;
+            logger.debug(`${etiqueta}: ${aceptada ? 'procesado' : 'rechazado por validate()'} ${Object.keys(cambios).length ? JSON.stringify(cambios) : ''}`);
+            // Para no inundar el registro solo se informan los documentos que aportan algo o se rechazan.
+            if (!aceptada || Object.keys(cambios).length) {
+                pasos.push({ folio: part.folio, numero: part.numero, fecha: part.fecha, titulo: part.titulo, paginas: part.paginas, aceptada, cambios });
+            }
+        }
+
+        const resumen = {
+            causa: ebook.cover.rol,
+            tribunal: ebook.cover.tribunal,
+            cuaderno: cuadernoElegido,
+            orden: newestFirst ? 'folio descendente (como Historia)' : 'folio ascendente',
+            documentos: cola.length,
+            demandaAlFinal: cola.length > parts.length,
+            aceptados: aceptadas,
+            rechazados: cola.length - aceptadas,
+            advertencias: ebook.warnings,
+            pasos,
+            casoFinal: this.snapshotCaso(caso),
+        };
+        console.log("Resultado de leer el ebook: ", JSON.stringify(resumen, null, 2));
+        return resumen;
+    }
+
+    // Caso equivalente al que crea pjud: causa y tribunal salen de la portada del ebook.
+    crearCasoEbook(cover) {
+        const caso = new Caso(new Date(), "N/A", "Ebook", PJUD);
+        caso.causa = cover.rol;
+        caso.juzgado = cover.tribunal;
+        caso.partes = cover.caratulado;
+        obtainCorteJuzgadoNumbers([caso]);
+        return caso;
+    }
+
+    snapshotCaso(caso) {
+        const snapshot = {};
+        for (const campo of CAMPOS_PJUD) {
+            let valor;
+            try { valor = caso[campo]; } catch { valor = null; }
+            snapshot[campo] = valor === undefined ? null : valor;
+        }
+        return snapshot;
+    }
+
+    diffSnapshots(antes, despues) {
+        const cambios = {};
+        for (const campo of CAMPOS_PJUD) {
+            if (JSON.stringify(antes[campo]) !== JSON.stringify(despues[campo])) {
+                cambios[campo] = { antes: antes[campo], despues: despues[campo] };
+            }
+        }
+        return cambios;
     }
 
     crearCasoPrueba() {

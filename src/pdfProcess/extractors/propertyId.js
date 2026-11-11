@@ -15,7 +15,7 @@ function obtainPropertyId(info, type = null){
 
     switch(type){
         case PROPIEDAD:
-            if(roles.type.includes('habitacional')){
+            if(roles.type.includes('habitacional')||roles.type.includes('comercio') || roles.type.includes('oficina') || roles.type.includes('industria') || roles.type.includes('agricola')){
                 return roles.rol;
             }
             break;
@@ -46,8 +46,9 @@ function processPropertyId(info, tipo = TODOS) {
         return null;
     }
     let avaluoType = obtainType(info) ? obtainType(info) : '';
-    const regexAvaluo = /rol\sde\savaluo\s*(?:numero|:)\s*(\d{1,5}\s*-\s*\d{1,7})/i;
+    const regexAvaluo = /rol\sde\saval[uú]o\s*(?:numero|:)\s*(\d{1,5}\s*-\s*\d{1,7})/i;
     const match = info.match(regexAvaluo);
+    // console.log("Rol encontrado: ", match, avaluoType);
     if (match) {
         return {
             "type": avaluoType,

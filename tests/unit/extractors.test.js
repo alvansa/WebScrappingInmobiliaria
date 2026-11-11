@@ -622,3 +622,14 @@ describe('formato corto del plazo de entrega (diaEntrega)', () => {
     });
 });
 
+
+describe('dirección: número de la calle escrito con palabras sin "n°"', () => {
+    const {cleanDirection} = require('#sources/economico/extractors/directionClean');
+    test('"avd santa rosa cinco mil setecientos cuarenta y uno" pasa a n° 5741 y queda al inicio', () => {
+        expect(cleanDirection('dp n° 1202 el P12, torre A, condominio Parque Santa Rosa II, con acceso principal, tanto peatonal como vehicular, por avd Santa Rosa cinco mil setecientos cuarenta y uno'))
+            .toBe('avd Santa Rosa n° 5741, dp n° 1202 del P12, torre A, condominio Parque Santa Rosa II');
+    });
+    test('un nombre de calle con número-palabra seguido de más texto no se convierte', () => {
+        expect(cleanDirection('calle uno norte, sitio n° 5')).not.toMatch(/n° 1\b/);
+    });
+});

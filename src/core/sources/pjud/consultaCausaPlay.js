@@ -505,6 +505,9 @@ class ConsultaCausaPjud {
 
             const number = cellTexts[0]?.trim() || '';
             const descripcion = cellTexts[5]?.trim() || '';
+
+            logger.debug(`Procesando fila ${number}-${descripcion}`);
+
             const fecha = cellTexts[6]?.trim() || '';
 
             // 3. Locator para el enlace dentro de la 3ra columna

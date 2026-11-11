@@ -177,19 +177,20 @@ class PdfProccess{
 
     static processLawsuit(caso, text){
         // if(!caso.deudaHipotecaria){
+        // Un documento sin deuda (valor null) no debe borrar la deuda ya obtenida de otro.
         const deudaHipotecaria = extractors.mortageDebt(text);
         this.logNewInfo(`Deuda hipotecaria`, deudaHipotecaria)
-        if(deudaHipotecaria && caso.deudaHipotecaria){
-            if(deudaHipotecaria > caso.deudaHipotecaria){
+        if(deudaHipotecaria){
+            if(!caso.deudaHipotecaria || deudaHipotecaria > caso.deudaHipotecaria){
                 caso.deudaHipotecaria = deudaHipotecaria;
             }
-        }else{
-            caso.deudaHipotecaria = deudaHipotecaria;
         }
 
         const deudaPagare = extractors.promissoryNoteDebt(text);
         this.logNewInfo(`Deuda pagaré`, deudaPagare);
-        caso.deudaPagare = deudaPagare;
+        if(deudaPagare){
+            caso.deudaPagare = deudaPagare;
+        }
     }
 
     static logNewInfo(tipe, info){

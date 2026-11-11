@@ -140,7 +140,7 @@ function obtainIndexByRegex(text,regex){
 // Funcion para asegurarse que el texto sea valido para buscar direccion
 // Devuelve true si encuentra exclusion y el texto no es valido
 function isPrecededByExclusion(texto, currentIndex, indexLength) {
-    const preExclusiones = ['registro de ', 'conservador de ', 'oficina de', 'cbr de','registro '];
+    const preExclusiones = ['registro de ', 'conservador de ', 'oficina de', 'cbr de','registro ', 'documentos de '];
     const postExclusiones = [' será subastado', ' sera subastado', ' a subastarse', ' inscrita', ' inscrito', ' está', ' se encuentra', ' se encuentran'];
     const textLength = texto.length;
     for (const exclusion of preExclusiones) {

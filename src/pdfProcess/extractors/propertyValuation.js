@@ -12,7 +12,7 @@ function processPropertyValuation(text, type){
 
     switch(type){
         case PROPIEDAD:
-            if(roles.type.includes('habitacional')){
+            if(roles.type.includes('habitacional')||roles.type.includes('comercio') || roles.type.includes('oficina') || roles.type.includes('industria') || roles.type.includes('agricola')){
                 return roles.avaluo;
             }
             break;

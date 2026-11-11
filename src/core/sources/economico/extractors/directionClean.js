@@ -29,6 +29,15 @@ function numerosEnPalabras(texto) {
             const numero = convertWordToNumbers(palabras);
             return Number.isFinite(Number(numero)) && Number(numero) > 0 ? `${prefijo}${numero}` : match;
         });
+    // Número en palabras sin "n°" justo después del nombre de la calle:
+    //   "avd santa rosa cinco mil setecientos cuarenta y uno, comuna de ..." -> "avd santa rosa n° 5741, comuna de ..."
+    // Solo si lo que sigue a las palabras-número es un corte claro (coma, punto, fin o inicio de otra unidad).
+    texto = texto.replace(
+        new RegExp(String.raw`\b(${TIPOS_CALLE})\b\.?\s+((?:(?!${STOP_NOMBRE}\b)(?!${NUMWORD}\b)[a-záéíóúüñ'’]+\s+){1,6}?)(${NUMWORD}(?:\s+(?:y\s+)?${NUMWORD})*)(?=\s*(?:[,;.]|$)|\s+(?:comuna|dp|dpto|depto|departamento|oficina|local|casa|torre|block)\b)`, 'gi'),
+        (m, tipo, nombre, palabras) => {
+            const numero = convertWordToNumbers(palabras);
+            return Number.isFinite(Number(numero)) && Number(numero) > 0 ? `${tipo} ${nombre}n° ${numero}` : m;
+        });
     // "5285 guion cuarenta" -> "5285 - 40"
     return texto.replace(new RegExp(String.raw`(\d)\s+gui[oó]n\s+(${NUMWORD}(?:\s+(?:y\s+)?${NUMWORD})*|\d+)`, 'gi'),
         (m, d, resto) => `${d} - ${/^\d+$/.test(resto) ? resto : convertWordToNumbers(resto)}`);
@@ -83,6 +92,8 @@ const CORTES = [
     /[,;]?\s*de\s+acuerdo\s+al?\s+plano\b.*$/i,
     /[,;]?\s*(?:bajo\s+el\s+n[°º]|agregado\s+al\s+final|del\s+registro\s+de\s+documentos)\b.*$/i,
     /[,;]?\s*encabezada\b.*$/i,
+    // Historia del predio: "que es uno de los catorce en que se subdividió el predio agrícola ..."
+    /[,;]?\s*que\s+(?:a\s+su\s+vez\s+)?es\s+uno\s+d[eo]\b.*$/i,
     /[,;]?\s*(?:la\s+)?(?:manzana|mz)\s+de\s+las\s+calles\b.*$/i,
     /[,;]?\s*regi[oó]n\b.*$/i,
     /[,;]?\s*provincia\b.*$/i,
@@ -128,7 +139,7 @@ const RUIDO = [
 ];
 
 // Trozos que hablan del remate y no de la ubicación (montos, tribunal, bases, cauciones...)
-const NO_UBICACION = /\$|\bm[ií]nimo\b|\bsubasta\b|\bremat\w*|\bpostor\w*|\btribunal\b|\bescritura\b|\bcauci[oó]n\b|\bautos\b|\bfolio\b|\bart[ií]culo\b|\bbases\b|\bgarant[ií]a\b/i;
+const NO_UBICACION = /\$|\baño\b|\bm[ií]nimo\b|\bsubasta\b|\bremat\w*|\bpostor\w*|\btribunal\b|\bescritura\b|\bcauci[oó]n\b|\bautos\b|\bfolio\b|\bart[ií]culo\b|\bbases\b|\bgarant[ií]a\b/i;
 
 const PALABRAS_UTILES = /\b(?:edificio|condominio|conjunto|villa|poblaci[oó]n|torre|block|loteo|etapa|sector|unidad|casa|dp|dpto|departamento|bod|bodega|est|estacionamientos?|lote|sitio|parcela|hijuela|oficinas?|local|piso|subterr[aá]neo|manzana|mz|vivienda|fundo|porci[oó]n|[aá]rea|resultantes?|proyecto)\b/i;
 
@@ -168,6 +179,7 @@ function limpiarTramo(tramo, comunasRegex) {
         .replace(/\b(?:de\s+la\s+)?manzana\b/gi, 'mz')
         .replace(/\bdel?\s+(?=(?:edificio|condominio|conjunto|loteo|villa|torre|poblaci[oó]n)\b)/gi, '');
     t = normalizarPisos(t);
+    t = t.replace(/(\d)\s+el\s+(P\d+)\b/g, '$1 del $2'); // "dp n° 1202 ubicado en el piso 12" -> "dp n° 1202 del P12"
     t = t.replace(/([^\s,;])(?<!\b(?:de|la|del|el|en|y|los|las))\s+(?=(?:edificio|condominio|conjunto\s+habitacional|loteo|villa|torre)\b)/gi, '$1, ');
     // Se descartan trozos sin números ni palabras de ubicación (nombres de personas, frases sueltas)
     t = t

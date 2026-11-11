@@ -183,6 +183,21 @@ const TESTS = [
     run: ({ files, params }) => api.testEconomico(['readPdf', files.pdfs, params.createExcel]),
   },
   {
+    // El renderer no puede leer PDFs (contextIsolation): solo pide el ebook y el
+    // proceso main lo descompone en documentos y los procesa uno a uno (ver
+    // `readEbook` en src/electron/dev/testUnitarios.js y ebookSplitter.js).
+    id: 'readEbook',
+    label: 'Leer ebook de una causa por partes (como PJUD)',
+    group: 'PJUD',
+    files: [{ key: 'ebook', pick: 'file', label: 'Ebook PDF de la causa' }],
+    params: [
+      { key: 'cuaderno', label: 'Cuaderno (auto, todos o parte del nombre)', type: 'text', default: 'auto' },
+      { key: 'newestFirst', label: 'Más reciente primero (como Historia)', type: 'checkbox', default: true },
+    ],
+    run: ({ files, params }) =>
+      api.testEconomico(['readEbook', files.ebook, { cuaderno: params.cuaderno || 'auto', newestFirst: params.newestFirst }]),
+  },
+  {
     id: 'boletin',
     label: 'Procesar archivo (algoritmo boletín)',
     group: 'Liquidaciones',

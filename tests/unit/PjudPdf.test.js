@@ -645,6 +645,58 @@ describe('obtainFormatoEntrega',()=>{
 });
 
 
+describe('processLawsuit no borra deudas ya obtenidas', ()=>{
+    const demandaPagare = `EN LO PRINCIPAL: DEMANDA EJECUTIVA. MATERIA : COBRO DE PAGARE (C07). Es del caso que la parte deudora solo pagó
+        hasta la cuota 13 de su obligación, por lo que adeuda a mi representado la suma de 2665,837268 Unidades de Fomento.
+        POR TANTO, SOLICITO A S.S. despachar mandamiento de ejecución y embargo por 2665,837268 Unidades de Fomento. PRIMER OTROSI: bienes para embargo.`;
+    const demandaHipotecaria = `EN LO PRINCIPAL: DEMANDA EJECUTIVA. Cobro de mutuo hipotecario. Es del caso que la parte deudora dejó de pagar las cuotas
+        del mutuo hipotecario, por lo que adeuda a mi representado la suma de 2.000 Unidades de Fomento.
+        POR TANTO, SOLICITO A S.S. despachar mandamiento de ejecución y embargo por 2.000 Unidades de Fomento. PRIMER OTROSI: bienes para embargo.`;
+    const documentoSinDeuda = `Santiago, treinta de octubre de dos mil veinticuatro. Al escrito de 28 de octubre de 2024: por acompañados los documentos
+        singularizados, con citación y por cumplido lo ordenado en autos. A la presentación de 4 de septiembre de 2024: téngase presente.`;
+
+    test('la deuda de pagaré se mantiene al procesar un documento sin deuda', ()=>{
+        const caso = createCase('C-12030-2023', '9° JUZGADO CIVIL DE SANTIAGO');
+        PdfProccess.process(caso, demandaPagare, true);
+        expect(caso.deudaPagare).toBeTruthy();
+        const deudaOriginal = caso.deudaPagare;
+
+        PdfProccess.process(caso, documentoSinDeuda, true);
+        expect(caso.deudaPagare).toEqual(deudaOriginal);
+    });
+
+    test('la deuda hipotecaria se mantiene al procesar un documento sin deuda', ()=>{
+        const caso = createCase('C-12030-2023', '9° JUZGADO CIVIL DE SANTIAGO');
+        PdfProccess.process(caso, demandaHipotecaria, true);
+        expect(caso.deudaHipotecaria).toBeTruthy();
+        const deudaOriginal = caso.deudaHipotecaria;
+
+        PdfProccess.process(caso, documentoSinDeuda, true);
+        expect(caso.deudaHipotecaria).toEqual(deudaOriginal);
+    });
+});
+
+describe('Extractores de remate con texto sin tildes (texto normalizado de pjud)', ()=>{
+    test('Detecta cupón aunque el texto venga sin tilde', ()=>{
+        const info = normalizeText('Se deberá entregar cupón de pago del banco');
+        expect(extractor.deliveryFormat(info)).toEqual('cupon');
+    });
+
+    test.each([
+        ['garantía suficiente de', 'Para participar deberán presentar garantía suficiente de 10% del mínimo', '10%'],
+        ['garantía suficiente por el', 'Garantía suficiente por el 10%', '10%'],
+        ['caución equivalente', 'Los postores rendirán caución equivalente al 10 % mínimo fijado', '10 %'],
+        ['garantía en vale vista', 'Garantía en vale vista por el 10 % mínimo', '10 %'],
+    ])('Obtiene el porcentaje con %s', (_nombre, texto, esperado)=>{
+        expect(extractor.percent(normalizeText(texto))).toEqual(esperado);
+    });
+
+    test('El porcentaje es el mismo con y sin tildes', ()=>{
+        const texto = 'Los postores rendirán caución equivalente al 10 % mínimo fijado';
+        expect(extractor.percent(normalizeText(texto))).toEqual(extractor.percent(texto.toLowerCase()));
+    });
+});
+
 function createCase(causa,juzgado){
     const caso1 = new Caso("1/1/2025");
     caso1.causa = causa;

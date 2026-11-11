@@ -11,13 +11,15 @@ function extractPercent(data) {
 }
 
 function obtainPercent(data){
+    // Los regex toleran texto con y sin tildes: pjud pasa el texto normalizado
+    // (sin tildes) y economicos el texto original.
     const regexMinimos = [
-        /\d{1,3}\s*%\s*(?:del\s+)?(?:mínimo|valor|precio)+/i,
-        /(garantía|Garantía)\s+(suficiente\s+)?(de\s+)?(\$\s*)?(\d{1,3}(?:\.\d{3})*,?\d*)/i,
-        /(caución|interesados\s+)[a-zA-ZáéíóúÑñ:\s]*\d{1,3}\s*%/i,
-        /(garantía|Garantía)\s+(suficiente\s+)?(por\s+)?(el\s+)?\d{1,3}%/i,
-        /(para\s*participar)[\wáéíóúÑñ:\s]{1,200}(mínimo\s*fijado)/i,
-        /garantía\s*[\w,áéíóúÑñ0-9%:\s]{1,200}mínimo/i,
+        /\d{1,3}\s*%\s*(?:del\s+)?(?:m[ií]nimo|valor|precio)+/i,
+        /(garant[ií]a|Garant[ií]a)\s+(suficiente\s+)?(de\s+)?(\$\s*)?(\d{1,3}(?:\.\d{3})*,?\d*)/i,
+        /(cauci[oó]n|interesados\s+)[a-zA-ZáéíóúÑñ:\s]*\d{1,3}\s*%/i,
+        /(garant[ií]a|Garant[ií]a)\s+(suficiente\s+)?(por\s+)?(el\s+)?\d{1,3}%/i,
+        /(para\s*participar)[\wáéíóúÑñ:\s]{1,200}(m[ií]nimo\s*fijado)/i,
+        /garant[ií]a\s*[\w,áéíóúÑñ0-9%:\s]{1,200}m[ií]nimo/i,
     ];
     for (let regex of regexMinimos) {
         const porcentaje = data.match(regex);
