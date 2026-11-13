@@ -27,14 +27,12 @@ function isHipotecario(text) {
         }
     }
     if (text.includes("prestamo")) {
-        // console.log("No valido para deuda por prestamo");
         return false;
     }
     if (text.includes("hipoteca")) {
         return true;
     }
     if (text.includes("pagare")) {
-        // console.log("no valido para deuda por pagare");
         return false;
     }
     // const regexMeses = /\d{2,}\s*(meses|cuotas\s*mensual)/;
@@ -49,7 +47,6 @@ function isHipotecario(text) {
 }
 function obtainMortageDebt(text) {
     let deuda;
-    // console.log("------------\nBuscando deuda hipotecaria");
     let newText = trimTextHipotecario(text);
     if (!newText) {
         return null;

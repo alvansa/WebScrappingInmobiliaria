@@ -93,13 +93,11 @@ class dataInmobiliaria {
         try {
             const response = await fetch(url);
             const dataBase = await response.json();
-            console.log(JSON.stringify(dataBase,null,2))
             if (dataBase && dataBase.data) {
                 return dataBase.data;
             }
         } catch (error) {
             console.error(`Error al obtener metros para rol ${manzana}${predio}: ${error.message}`);
-            console.log('Retornando nulo')
             return null;
         }
     }

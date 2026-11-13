@@ -96,7 +96,6 @@ for (const file of jsFiles) {
 }
 
 if (mismatches.length === 0) {
-  console.log('✔ Sin mismatches de mayúsculas/minúsculas en requires/imports.');
   process.exit(0);
 }
 

@@ -19,3 +19,4 @@ unit.js
 # Archivos que no se desean en subida
 out/
 node_modules/
+coverage/

@@ -18,7 +18,8 @@
     "test:functional": "jest tests/Funcional",
     "app:dir": "electron-builder --dir",
     "commandsinfo": "node scripts/help.js",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test:ci": "jest --ci --coverage"
   },
   "imports": {
     "#sources/*": "./src/core/sources/*",

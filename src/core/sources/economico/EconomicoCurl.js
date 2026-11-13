@@ -130,17 +130,17 @@ class EconomicoCurl {
             (this.proxyMode === 'fallback' && attempt > 0);
 
         if (!wantProxy || this.proxyMode === 'never') {
-            console.log('🔗 Request directa (sin proxy)');
+            logger.debug('🔗 Request directa (sin proxy)');
             return { agents: {}, viaProxy: false };
         }
 
         const proxy = this.getNextProxy();
         const agent = this.createProxyAgent(proxy);
         if (!agent) {
-            console.log('🔗 Sin proxies disponibles, request directa');
+            logger.debug('🔗 Sin proxies disponibles, request directa');
             return { agents: {}, viaProxy: false };
         }
-        console.log(`🌐 Usando proxy ${proxy.server}`);
+        logger.debug(`🌐 Usando proxy ${proxy.server}`);
         return { agents: { httpAgent: agent, httpsAgent: agent }, viaProxy: true };
     }
 

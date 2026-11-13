@@ -30,7 +30,6 @@ const PuppeteerManager = require('#core/scrapeAuction/services/PuppeteerManager.
 const PlaywrightManager = require('#core/scrapeAuction/services/PlaywrightManager.js');
 
 const EconomicosSource = require('#core/scrapeAuction/sources/EconomicosSource.js');
-const PjudSource = require('#core/scrapeAuction/sources/PjudSource.js');
 const LiquidacionesSource = require('#core/scrapeAuction/sources/LiquidacionesSource.js');
 const MacalSource = require('#core/scrapeAuction/sources/MacalSource.js');
 const CapitalRematesSource = require('#core/scrapeAuction/sources/CapitalRematesSource.js');
@@ -199,7 +198,6 @@ class MainApp{
             
             const sources = [
                 new EconomicosSource(PuppeteerManager,{'mode': config.NORMAL, 'show': SHOW_MODE }, logger, isTestMode ),
-                new PjudSource(PuppeteerManager,{'mode': config.NORMAL} ),
                 new LiquidacionesSource(PuppeteerManager, {mode: 0, logger: logger, isTestMode: isTestMode }),
                 new MacalSource(),
                 new CapitalRematesSource(PuppeteerManager, logger, isTestMode), 

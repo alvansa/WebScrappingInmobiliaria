@@ -9,7 +9,6 @@ const TODOS = config.TODOS;
 function obtainPropertyId(info, type = null){
 
     const roles = processPropertyId(info,type)
-    // console.log(roles)
 
     if(!roles) return null;
 
@@ -48,7 +47,6 @@ function processPropertyId(info, tipo = TODOS) {
     let avaluoType = obtainType(info) ? obtainType(info) : '';
     const regexAvaluo = /rol\sde\saval[uú]o\s*(?:numero|:)\s*(\d{1,5}\s*-\s*\d{1,7})/i;
     const match = info.match(regexAvaluo);
-    // console.log("Rol encontrado: ", match, avaluoType);
     if (match) {
         return {
             "type": avaluoType,
@@ -74,7 +72,6 @@ function obtainRolOfActaRemate(info, tipo) {
     } else {
         searchRol = '';
     }
-    // console.log("Buscando rol con ", searchRol);
     const rolAvaluo = `rol\\s*de\\s*avaluo\\s*${searchRol}\\s*:\\s*(\\d{1,}-\\d{1,})`;
     const regexAvaluo = new RegExp(rolAvaluo, 'i')
     const matchAvaluoDepartamento = info.match(regexAvaluo);
@@ -85,7 +82,6 @@ function obtainRolOfActaRemate(info, tipo) {
             'rol': matchAvaluoDepartamento[1],
         }
     } else {
-
         const rolAvaluoFinal = `rol\\s*de\\s*avaluo\\s*:\\s*(\\d{1,}-\\d{1,})`;
         const regexAvaluoFinal = new RegExp(rolAvaluoFinal, 'i')
         const matchAvaluo = info.match(regexAvaluoFinal);
