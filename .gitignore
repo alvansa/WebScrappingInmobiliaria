@@ -20,3 +20,4 @@ unit.js
 out/
 node_modules/
 coverage/
+build/browsers/

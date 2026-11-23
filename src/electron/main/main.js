@@ -8,6 +8,16 @@ const puppeteer = require('puppeteer-core');
 const pie = require('puppeteer-in-electron');
 const os = require('os');
 
+// Empaquetado: el navegador de Playwright viaja dentro del instalador (resources/browsers,
+// ver scripts/prepare-browsers.js y extraResources en package.json).
+// DEBE fijarse antes de cargar Playwright: lo lee una sola vez, al cargarse. Si más abajo
+// algún require lo carga antes que esta línea, se ignora en silencio. En desarrollo
+// (no empaquetado) no se toca y se usa la caché normal de Playwright.
+if (app.isPackaged) {
+    process.env.PLAYWRIGHT_BROWSERS_PATH = path.join(process.resourcesPath, 'browsers');
+}
+
+
 const logger = require('#utils/logger.js');
 
 // Importar el nuevo WindowManager

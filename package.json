@@ -7,9 +7,10 @@
     "start": "electron .",
     "start:test": "electron . --test",
     "check:case": "node scripts/check-case-sensitivity.js",
-    "make": "npm run check:case && electron-builder",
-    "makeMac": "npm run check:case && electron-builder --mac",
-    "makeWindows": "npm run check:case && electron-builder --win --x64",
+    "prepare:browsers": "node scripts/prepare-browsers.js",
+    "make": "npm run check:case && npm run prepare:browsers && electron-builder",
+    "makeMac": "npm run check:case && node scripts/prepare-browsers.js mac15 && electron-builder --mac",
+    "makeWindows": "npm run check:case && node scripts/prepare-browsers.js win64 && electron-builder --win --x64",
     "postinstall": "electron-rebuild",
     "dev": "electron . --dev",
     "empty": "electron . --empty",
@@ -111,6 +112,10 @@
       {
         "from": ".env",
         "to": ".env"
+      },
+      {
+        "from": "build/browsers",
+        "to": "browsers"
       }
     ]
   }

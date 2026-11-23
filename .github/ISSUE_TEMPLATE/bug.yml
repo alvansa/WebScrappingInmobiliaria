@@ -1,0 +1,120 @@
+name: 🐞 Reporte de bug (formulario)
+description: Reporta un error para que podamos corregirlo
+title: "[BUG] "
+labels: ["bug", "nuevo"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por reportar este error. Mientras más detalle entregues, más rápido lo podremos corregir.
+
+  - type: textarea
+    id: descripcion
+    attributes:
+      label: Descripción
+      description: Explica en una o dos frases qué está fallando.
+      placeholder: "Ej.: El botón de WhatsApp no abre la conversación en iPhone."
+    validations:
+      required: true
+
+  - type: textarea
+    id: pasos
+    attributes:
+      label: Pasos para reproducirlo
+      description: Indica paso a paso cómo llegar al error.
+      value: |
+        1. Ir a '...'
+        2. Hacer clic en '...'
+        3. Ver el error
+    validations:
+      required: true
+
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Comportamiento esperado
+      description: ¿Qué debería haber pasado?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Comportamiento actual
+      description: ¿Qué pasó en realidad?
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidencia
+    attributes:
+      label: Evidencia
+      description: Arrastra aquí capturas de pantalla o videos, o pega el mensaje de error.
+    validations:
+      required: false
+
+  - type: dropdown
+    id: severidad
+    attributes:
+      label: Severidad
+      options:
+        - "🔴 Crítica: la app no funciona o hay pérdida de datos"
+        - "🟠 Alta: una función importante falla y no hay alternativa"
+        - "🟡 Media: falla algo, pero existe una forma de seguir"
+        - "🟢 Baja: detalle visual o de texto"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: frecuencia
+    attributes:
+      label: Frecuencia
+      options:
+        - Siempre
+        - A veces
+        - Solo pasó una vez
+    validations:
+      required: true
+
+  - type: dropdown
+    id: ambiente
+    attributes:
+      label: Ambiente
+      options:
+        - Producción
+        - Pruebas
+        - Local
+    validations:
+      required: true
+
+  - type: input
+    id: dispositivo
+    attributes:
+      label: Dispositivo y sistema operativo
+      placeholder: "Ej.: iPhone 14, iOS 18 / PC, Windows 11"
+    validations:
+      required: true
+
+  - type: input
+    id: navegador
+    attributes:
+      label: Navegador y versión
+      placeholder: "Ej.: Chrome 131, Safari 18"
+    validations:
+      required: false
+
+  - type: input
+    id: version
+    attributes:
+      label: Versión de la app o commit
+      placeholder: "Ej.: v1.2.0 o hash del commit"
+    validations:
+      required: false
+
+  - type: textarea
+    id: adicional
+    attributes:
+      label: Información adicional
+      description: Desde cuándo pasa, si ocurre con un usuario específico, etc.
+    validations:
+      required: false
