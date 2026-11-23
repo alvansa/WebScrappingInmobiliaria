@@ -338,7 +338,7 @@ describe('Test para obtener el texto de la demanda', ()=>{
 
     test('Test para texto de demanda que la deuda esta separada por espacios', async ()=>{
         // const pjud = new PjudPdfData(null,null,null);
-        const demanda = await loadFile('demandas','mutuo1')
+        const demanda = await loadFile('Demandas','mutuo1')
         const normDemanda = normalizeText(demanda);
         const deuda = extractors.mortageDebt(normDemanda);
         expect(deuda).toBe('2488 uf');

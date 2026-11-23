@@ -303,12 +303,6 @@ describe('Test para obtener la deuda de la demanda, sea hipoteca o pagare', ()=>
 
 describe('Test para obtener el tipo de documento', ()=>{
     describe('Avaluos', ()=>{
-        // test('Test para obtener el tipo de documento de avaluo', async () => {
-        //     const textTest = await loadFile('Avaluos', 'av7156');
-        //     const norm = normalizeText(textTest);
-        //     const docType = extractor.documentType(norm);
-        //     expect(docType).toBe('AF');
-        // });
 
         test('Test para asegurar que la demanda no sea AF', async () => {
             const textTest = await loadFile('Demandas', 'dm943');
