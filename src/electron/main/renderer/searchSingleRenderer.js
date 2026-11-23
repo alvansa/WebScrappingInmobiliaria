@@ -37,20 +37,28 @@ document.getElementById('searchCaseBtn').addEventListener('click', async () => {
     juzgado = findJuzgado.nombre;
   }
 
-
   if (!corte || !tribunal || !rol || !year) {
     alert('Por favor complete todos los campos');
     return;
   }
 
   console.log('Buscando causa:', { corte, tribunal, rol, year });
-  // alert(`Búsqueda realizada para:\nCorte: ${corte}\nTribunal: ${tribunal}\nRol: ${rol}\nAño: ${year}\n juzgado: ${juzgado}`);
-  const result = await window.searchSingleAPI.searchCase(corte, tribunal, juzgado, rol, year);
-  console.log('Resultado de la búsqueda:', result);
-  if (result) {
-    alert(`Resultado de la búsqueda guardado en: ${result}`);
-  } else {
-    alert('No se encontró el caso');
+  const dialog = window.AppUI.createWorkingDialog({ text: 'Buscando causa...' }); 
+  const btn = document.getElementById('searchCaseBtn');
+  btn.disabled = true;
+  try{
+    const result = await window.searchSingleAPI.searchCase(corte, tribunal, juzgado, rol, year);
+    console.log('Resultado de la búsqueda:', result);
+    if (result) {
+      alert(`Resultado de la búsqueda guardado en: ${result}`);
+    } else {
+      alert('No se encontró el caso');
+    }
+  }catch(error){
+    alert(`Error al buscar causa: ${error.message}`);
+  }finally{
+    window.AppUI.closeWorkingDialog(dialog);
+    btn.disabled = false;
   }
 });
 

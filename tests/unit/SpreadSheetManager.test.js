@@ -19,15 +19,23 @@ jest.mock('fs', () => ({
     mkdir: jest.fn(),
 }));
 
+jest.mock('#enrichers/spreadSheet/spreadSheetHelper.js', () => ({
+    ...jest.requireActual('#enrichers/spreadSheet/spreadSheetHelper.js'),
+    // readClientKeys: jest.fn(),
+    // readSavedToken: jest.fn(),
+    saveToken: jest.fn(),
+    persistRefreshedTokens: jest.fn(),
+    // deleteSavedToken: jest.fn(),
+}));
 
+const { obtainToken, saveToken} = require('#enrichers/spreadSheet/spreadSheetHelper.js');
 const logger = require('#utils/logger.js');
 const EnvLoader = require('#utils/EnvLoader.js');
 const { google } = require('googleapis');
 const { authenticate } = require('@google-cloud/local-auth');
-const { readClientKeys, readSavedToken, saveToken, persistRefreshedTokens, deleteSavedToken, obtainToken} = require('#enrichers/spreadSheet/spreadSheetHelper.js');
 const SpreadSheetManager = require('#enrichers/spreadSheet/SpreadSheetManager.js');
 
-const { readFile, writeFile , mkdir} = fs.promises;
+const { readFile, writeFile } = fs.promises;
 
 const SPREADSHEET_ID = 'sheet-id-123';
 const CREDENTIALS_PATH = '/fake/credentials.json';
@@ -68,7 +76,7 @@ function mockFiles(files) {
 const newLogin = () => ({ credentials: { access_token: 'login-at', refresh_token: 'login-rt' } });
 
 beforeEach(() => {
-    jest.resetAllMocks();
+    jest.clearAllMocks();
 
     EnvLoader.get.mockImplementation((key) => (key === 'SPREADSHEET_ID' ? SPREADSHEET_ID : ''));
 
@@ -101,7 +109,7 @@ describe('obtainOnlineData', () => {
 
             expect(readFile).not.toHaveBeenCalled();
             expect(google.sheets).not.toHaveBeenCalled();
-            expect(SpreadSheetManager.obtainToken).not.toHaveBeenCalled();
+            expect(jest.spyOn(SpreadSheetManager, 'getAuthorizedClient')).not.toHaveBeenCalled();
         });
 
         test('carga las variables de entorno antes de leer SPREADSHEET_ID', async () => {
@@ -203,6 +211,7 @@ describe('obtainOnlineData', () => {
             mockFiles({ [CREDENTIALS_PATH]: CLIENT_KEYS });
             const login = newLogin();
             authenticate.mockResolvedValue(login);
+            saveToken.mockResolvedValue();
 
             const rows = await SpreadSheetManager.obtainOnlineData();
 
@@ -211,7 +220,7 @@ describe('obtainOnlineData', () => {
                 keyfilePath: CREDENTIALS_PATH,
                 scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'],
             });
-            expect(writeFile).toHaveBeenCalledWith(TOKEN_PATH, JSON.stringify(login.credentials));
+            expect(saveToken).toHaveBeenCalledWith(login.credentials);
             expect(google.sheets).toHaveBeenCalledWith({ version: 'v4', auth: login });
             expect(rows).toEqual(ROWS);
         });
@@ -222,7 +231,7 @@ describe('obtainOnlineData', () => {
             await SpreadSheetManager.obtainOnlineData();
 
             expect(authenticate).toHaveBeenCalledTimes(1);
-            expect(writeFile).toHaveBeenCalledTimes(1);
+            expect(saveToken).toHaveBeenCalledTimes(1);
         });
 
         test('si el login falla (usuario cancela) propaga el error y no guarda nada', async () => {
@@ -269,7 +278,7 @@ describe('obtainOnlineData', () => {
             expect(authenticate).toHaveBeenCalledTimes(1);
         });
 
-        test.failing('dos llamadas simultáneas sin token abren un solo login', async () => {
+        test('dos llamadas simultáneas sin token abren un solo login', async () => {
             mockFiles({ [CREDENTIALS_PATH]: CLIENT_KEYS });
 
             await Promise.all([

@@ -17,7 +17,6 @@ const {readClientKeys, readSavedToken, saveToken, persistRefreshedTokens, delete
 const SCOPES = ['https://www.googleapis.com/auth/spreadsheets.readonly'];
 
 class SpreadSheetManager {
-
     static async processData(isDev=false) {
         try {
             if(!isDev){
