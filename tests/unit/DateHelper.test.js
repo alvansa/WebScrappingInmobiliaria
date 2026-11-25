@@ -60,7 +60,7 @@ describe('Fechas en pjud', () => {
     test('Caso con fecha en palabras', ()=>{
         const fecha = 'Wed Dec 25 2024 00:00:00 GMT-0300 (Chile Summer Time)';
         const resFecha = DateHelper.normalize(fecha,null);
-        expect(resFecha).toEqual(new Date('2024/12/25'));
+        expect(resFecha).toEqual(new Date('2024-12-25T03:00:00.000Z'));
     });
 
 
