@@ -2,7 +2,6 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const https = require('https');
 require('dotenv').config();
 
 const { delay, fakeDelay } = require("#utils/delay.js");
@@ -75,7 +74,7 @@ class ConsultaCausaPjud {
 
 
                 } finally {
-                    await this.cleanFilesDownloaded();
+                    // await this.cleanFilesDownloaded();
                     if (this.context) {
                         await this.context.close().catch(() => {});
                         this.context = null;
@@ -405,8 +404,6 @@ class ConsultaCausaPjud {
 
     async searchButtonAuction() {
         try {
-            // await this.page.pause();
-
             await this.page.waitForSelector("#verDetalle a");
             const link = await this.page.$("#verDetalle a");
             if (!link) return false;
@@ -648,16 +645,23 @@ class ConsultaCausaPjud {
             }
 
             // Realizamos la petición HTTPS directamente sin intermediarios del navegador
-            const response = await new Promise((resolve, reject) => {
-                https.get(url, (res) => {
-                    const chunks = [];
-                    res.on('data', chunk => chunks.push(chunk));
-                    res.on('end', () => resolve(Buffer.concat(chunks)));
-                    res.on('error', reject);
-                }).on('error', reject);
-            });
+            // const response = await new Promise((resolve, reject) => {
+            //     https.get(url, (res) => {
+            //         const chunks = [];
+            //         res.on('data', chunk => chunks.push(chunk));
+            //         res.on('end', () => resolve(Buffer.concat(chunks)));
+            //         res.on('error', reject);
+            //     }).on('error', reject);
+            // });
 
-            fs.writeFileSync(this.pdfPath, response);
+            // fs.writeFileSync(this.pdfPath, response);
+
+            const response = await this.context.request.get(url, { timeout: 30000 });
+            if (!response.ok()) {
+                throw new Error(`HTTP error! status: ${response.status()}`);
+            }
+            const buffer = await response.body();
+            fs.writeFileSync(this.pdfPath, buffer);
 
             // Procesar el PDF con la utilidad existente
             const resultado = await ProcesarBoletin.convertPdfToText(this.pdfPath);

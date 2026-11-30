@@ -27,7 +27,7 @@ body:
         2. Hacer clic en '...'
         3. Ver el error
     validations:
-      required: true
+      required: false
 
   - type: textarea
     id: esperado
@@ -74,7 +74,7 @@ body:
         - A veces
         - Solo pasó una vez
     validations:
-      required: true
+      required: false
 
   - type: dropdown
     id: ambiente
@@ -85,7 +85,7 @@ body:
         - Pruebas
         - Local
     validations:
-      required: true
+      required: false
 
   - type: input
     id: dispositivo
@@ -93,7 +93,7 @@ body:
       label: Dispositivo y sistema operativo
       placeholder: "Ej.: iPhone 14, iOS 18 / PC, Windows 11"
     validations:
-      required: true
+      required: false
 
   - type: input
     id: navegador

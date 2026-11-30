@@ -285,14 +285,6 @@ class ProcesarBoletin {
         let text;
         try{
             text = await ProcesarBoletin.pdfToTextPdfParse(filePath);
-            // if(!text){
-            //     console.error("No se pudo procesar el PDF con pdf-parse, itentando con pdf2json...");
-            //     text = await ProcesarBoletin.pdfToTextPdf2Json(filePath);
-            // }
-            // if(!texto){
-            //     console.error("No se pudo procesar el PDF con pdf-parse ni con pdf2json, intentando con tesseract...");
-            //     texto = await ProcesarBoletin.pdfToTextTesseract(filePath);
-            // }
             return text;
 
        }catch(error){

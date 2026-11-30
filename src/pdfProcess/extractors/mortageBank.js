@@ -48,10 +48,6 @@ function processMortageBank(text,demandPart = null, logData = false){
         }
         const indexRegistro = normalizeText.search(regex);
         startText = normalizeText.substring(indexRegistro);
-        const sinAnotaciones = searchAnotaciones(startText);
-        if (sinAnotaciones) {
-            return "Sin banco hipotecario";
-        }
         
         return null;
     }
@@ -77,6 +73,10 @@ function processMortageBank(text,demandPart = null, logData = false){
         return banco
     }
 
+    const sinAnotaciones = searchAnotaciones(startText);
+    if (sinAnotaciones) {
+        return "Sin banco hipotecario";
+    }
 
     return null;
 }
