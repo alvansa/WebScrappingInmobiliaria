@@ -8,7 +8,7 @@ Reemplaza aproximadamente 15 a 20 horas semanales de trabajo manual.
 
 InfoRemates nació dentro de una empresa del rubro inmobiliario, a partir de un proceso manual y repetitivo: revisar a diario publicaciones y causas judiciales, leer resoluciones en PDF y llevar los datos a una planilla de seguimiento.
 
-Fue desarrollado y se mantiene de forma individual, con desarrollo continuo desde noviembre de 2024 y retroalimentación directa de sus usuarios. Los usuarios no son técnicos, por eso se entrega como un instalador de un clic para Windows y macOS, sin pasos de configuración.
+Fue planificado, desarrollado y se mantiene de forma individual, con desarrollo continuo desde noviembre de 2024 y retroalimentación directa de sus usuarios.
 
 ## Qué hace
 
@@ -20,7 +20,7 @@ La ventana principal ofrece estas herramientas:
 | **Consulta de causa única** | Consulta una causa puntual indicando corte, tribunal, rol y año. |
 | **Completar información de Excel** | Completa con datos de las fuentes las filas de un Excel existente. |
 | **Comprobar deuda** | Busca remates que habían sido descartados por deuda, a partir de un Excel y una fecha límite. |
-| **Ladrillero** | Utilidad auxiliar que trabaja sobre un Excel base. |
+| **Ladrillero** | Utilidad auxiliar que revisa movimiento en causas marcadas a partir de un spreadSheet |
 
 ## Cómo funciona
 
@@ -29,8 +29,7 @@ flowchart LR
     subgraph Fuentes
         PJUD
         Emol[Emol / Economicos]
-        Liquidaciones
-        CapitalRemates[Capital Remates]
+        Liquidaciones (boletineconcursal.cl)
     end
     subgraph Enriquecimiento
         Sheets[Planilla de seguimiento]
@@ -64,9 +63,9 @@ Las resoluciones y publicaciones judiciales se procesan con extractores específ
 | Poder Judicial (PJUD) | Operativa. Usa Playwright. |
 | Emol (Economicos) | Operativa. |
 | Liquidaciones (Boletín Concursal) | Operativa. |
-| Capital Remates | Implementada, desactivada en la interfaz. |
-| Macal | Pendiente. Solo reserva su lugar en la arquitectura. |
-| Públicos y Legales | Pendiente. Solo reserva su lugar en la arquitectura. |
+| Capital Remates | Implementada, descartado el desarrollo por informacion no relevante o poco precisa |
+| Macal | Pendiente. Se implemteno hasta que macal.cl realizo un cambio, solo reserva su lugar en la arquitectura. |
+| Públicos y Legales | Pendiente. Implementado pero descartado por poca o nula informacion web |
 
 ## Stack
 
@@ -131,7 +130,8 @@ Como la aplicación depende de sitios de terceros, buena parte del mantenimiento
 - Algunas fuentes bloquean ciertas redes, por lo que la aplicación funciona mejor desde una conexión residencial.
 - Los extractores de PDF usan expresiones regulares y son sensibles a cambios en el formato de los documentos.
 - La interfaz y las integraciones con Electron tienen poca cobertura de pruebas automatizadas.
-- Macal y Públicos y Legales aún no están implementadas.
+- Macal no valido ya que cambio la estructura.
+- Publicos y legales descartado por bajo mantenimiento de la pagina web.
 
 ## Estructura del repositorio
 
