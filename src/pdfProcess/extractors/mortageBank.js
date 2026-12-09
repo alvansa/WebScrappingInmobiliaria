@@ -39,18 +39,6 @@ function processMortageBank(text,demandPart = null, logData = false){
             break;
         }
     }
-    if (!indexHipoteca) {
-        if (logData) console.log("no se encontro texto inicial")
-        const regex = new RegExp('registro\\s*de\\s*hipotecas\\s*y\\s*gravamenes','i');
-        if(!regex.test(normalizeText)){
-            if(logData) console.log("no se encontro registro de hipotecas y gravamenes")
-            return null;
-        }
-        const indexRegistro = normalizeText.search(regex);
-        startText = normalizeText.substring(indexRegistro);
-        
-        return null;
-    }
 
     startText = normalizeText.substring(indexHipoteca)
     if (logData) {
@@ -73,9 +61,18 @@ function processMortageBank(text,demandPart = null, logData = false){
         return banco
     }
 
-    const sinAnotaciones = searchAnotaciones(startText);
-    if (sinAnotaciones) {
-        return "Sin banco hipotecario";
+    if (!indexHipoteca) {
+        if (logData) console.log("no se encontro texto inicial")
+        const regex = new RegExp('registro\\s*de\\s*hipotecas\\s*y\\s*gravamenes','i');
+        if(!regex.test(normalizeText)){
+            if(logData) console.log("no se encontro registro de hipotecas y gravamenes")
+            return null;
+        }
+        const sinAnotaciones = searchAnotaciones(startText);
+        if (sinAnotaciones) {
+            return "Sin banco hipotecario";
+        }
+        return null;
     }
 
     return null;

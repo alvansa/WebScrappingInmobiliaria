@@ -24,9 +24,7 @@ class createExcel {
         this.fixedStartDate = new Date(fixStringDate(startDate));
         this.fixedEndDate = new Date(fixStringDate(endDate));
         this.isTestMode = isTestMode; // Indica si se está en modo desarrollo
-
     }
-
 
     async writeData(casos, name = "") {
         logger.debug(`Escibiendo informacion en excel`);
@@ -78,7 +76,7 @@ class createExcel {
     async insertCasos(casos, ws) {
         let currentRow = 6;
         for (let caso of casos) {
-            await excelRowWriter.writeCasoRow(ws, currentRow, caso);
+            await excelRowWriter.writeRow(ws, currentRow, caso);
             currentRow = currentRow + 1;
         }
         return currentRow;
@@ -93,7 +91,6 @@ class createExcel {
         return currentRow;
     }
 
-
     async insertarCasosExcel(casos, ws) {
         //TODO: Cambiar esto para que quede claro que es un map
         let remates = new Map();
@@ -103,7 +100,6 @@ class createExcel {
             return;
         }
         logger.debug(`Casos a procesar: ${casos.length}`);
-
         // Primero se leen todos los casos obtenidos y se verifican para agregarlos,
         // en caso de que ya hayan sido agregados se une la informacion 
         for(let caso of casos){
@@ -114,13 +110,11 @@ class createExcel {
                 this.addObjectToSet(remates,caso);
             }
         }
-
         // Se escriben todos los casos revisados en la hoja, para eso primero se transforman a
         // objetos para verificar la normalizacion
         logger.debug(`Cantidad de casos a escribir en excel: ${remates.size}`);
         for (let caso of remates) {
             const casoObj = caso[1].toObject()
-            // await insertarCasoIntoWorksheet(casoObj, ws, currentRow);
             await excelRowWriter.writeRow(ws, currentRow, casoObj);  
             currentRow++;
         }
@@ -138,7 +132,6 @@ class createExcel {
         if (currentCase.juzgado) {
             currentCase.juzgado = currentCase.juzgado.replace(/º/g, `°`);
         }
-
         // Si el caso ya existe en la cache, no se guarda
         for (let auction of cacheAuctions) {
             if (auction[1].causa === currentCase.causa && auction[1].juzgado === currentCase.juzgado) {
@@ -155,7 +148,6 @@ class createExcel {
         // Si la fecha de remate es menor a la fecha de inicio, o mayor a la final
         if (currentCase.fechaRemate && (currentCase.fechaRemate < this.fixedStartDate || currentCase.fechaRemate > this.fixedEndDate )) {
             logger.debug(`Caso ${currentCase.causa} del juzgado ${currentCase.juzgado} con fecha de remate ${currentCase.fechaRemate} fuera del rango de fechas`);
-        // if (currentCase.fechaRemate && (currentCase.fechaRemate < fechaInicioTest || currentCase.fechaRemate > fechaInicioTest )) {
             return false;
         }
         // No se escriben casos de juez partidor

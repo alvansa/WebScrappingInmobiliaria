@@ -22,12 +22,7 @@ class PjudPlaywright {
         let originalPage = this.page;
         let paginaActual = 1;
         try {
-            // await this.page.evaluate(() => {
-            //     verRemates(); // Asegúrate de que esta función existe en el contexto de la página
-            // });
-            // this.page = await this.goToRemates();
             await this.setValoresInciales();
-            console.log("Valores fecha :", this.startDate, this.endDate);
             await this.setDates('#desde', this.startDate);
             await fakeDelay(1, 3);
             await delay(500);
@@ -35,6 +30,7 @@ class PjudPlaywright {
             await fakeDelay(1, 3);
 
             await this.page.waitForSelector('#btnConsultaRemates.btn.btn-primary', { state: 'visible' });
+
             // En Playwright, se recomienda usar page.click() en lugar de evaluate
             await this.page.click('#btnConsultaRemates');
             console.log("Botón de consulta clickeado");
@@ -69,11 +65,8 @@ class PjudPlaywright {
                     break;
                 }
             }
-            // this.writeData(tableData);
+
             this.page.close();
-            // this.page = originalPage;
-            // this.page.bringToFront();
-            // this.page.close();
             logger.info(`Ultima pagina procesada: ${paginaActual}, cantidad de casos obtenidos: ${tableData.length}`);
             return { 'casos': tableData, 'pageNumber': paginaActual };
         } catch (error) {
@@ -90,16 +83,7 @@ class PjudPlaywright {
 
     async goToRemates() {
         try {
-            // await this.page.click('img[alt="Audiencia de Remates"]')
-            // await this.page.click('a[href="https://oficinajudicialvirtual.pjud.cl/includes/sesion-consultaunificada.php"]');
-            // await this.page.locator('.tz-gallery .col-md-4.mb-1').nth(2).click();
-            // await this.page.locator('a[href*="remate.php"]').click();
-            // this.page.waitForURL('**/indexN.php')
-            // await this.page.click('img[alt="Audiencia de Remates"]')
-            // await newPage.waitForLoadState();
-
             await this.page.getByRole('link', { name: 'Audiencia de Remates' }).click({force: true});
-            // return newPage;
             return this.page;
 
         } catch (err) {
