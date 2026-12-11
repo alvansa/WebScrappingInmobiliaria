@@ -8,9 +8,10 @@ class CapitalRematesSource {
 
     getName() {return "capitalremates";}
 
-    async fetch(startDate, endDate, options) {
+    async fetch(_startDate, _endDate, _options) {
+        
         try{
-            const casos = await CapitalRemates.getRemates(startDate, endDate)
+            const casos = await CapitalRemates.getRemates(_startDate, _endDate)
             return casos;
         }catch(error){
             this.logger.error(`No se obtuvieron los remates de Capital Remates error: ${error.message}`);

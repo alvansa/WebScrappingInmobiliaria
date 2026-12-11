@@ -185,7 +185,7 @@ class ConsultaCausaPjud {
     }
 
     async procesarCaso(lineaAnterior) {
-        let cambioPagina = false;
+        let cambioPagina;
 
         await this.page.waitForSelector("#competencia", {
             state: 'visible',

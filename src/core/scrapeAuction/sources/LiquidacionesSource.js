@@ -15,8 +15,8 @@ class LiquidacionesSource {
     getName() {return "liquidaciones";}
 
     //TODO: Agregar cuadro de eliminar remates no borrados
-    async fetch(startDate, endDate, options) {
-        let casos = [];
+    async fetch(startDate, endDate, _options) {
+        let casos;
         console.log(`startDate ${startDate} y endDate ${endDate}`);
         let startDateLiquidaciones = stringToDate(startDate, 'YMD');
         let endDateLiquidaciones = stringToDate(endDate, 'YMD');

@@ -1,6 +1,5 @@
 const pie = require('puppeteer-in-electron');
 const { BrowserWindow } = require('electron');
-const fs = require('fs');
 
 const Caso = require('#models/caso/caso.js')
 const logger = require('#utils/logger.js')
@@ -129,7 +128,6 @@ class Economico {
     }
 
     async extractInfoPage() {
-        let customUA;
         let attempt = 0;
         let stopFlag = false;
         let url = MAIN_URL;
@@ -252,7 +250,7 @@ class Economico {
         } catch (error) {
             logger.error('Error al navegar a la página:', error.message);
             // return;
-            throw new Error('Error al navegar a la página: ' + error.message);
+            throw new Error('Error al navegar a la página: ', {cause: error});
         }
     }
 

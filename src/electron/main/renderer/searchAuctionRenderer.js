@@ -1,5 +1,5 @@
 const EXITO = 0;
-const NOT_AUCTIONS_FOUND = 5;
+// const NOT_AUCTIONS_FOUND = 5;
 const searchButton = document.getElementById('logButton');
 const stopButton = document.getElementById('stopButton');
 
@@ -53,18 +53,6 @@ searchButton.addEventListener('click', async () => {
     }
   }
 });
-
-function getCheckedBoxesPre() {
-  
-  return {
-    pjud: document.getElementById('pjud').checked,
-    economico: document.getElementById('economicos').checked,
-    PYL: document.getElementById('PYL').checked,
-    liquidaciones: document.getElementById('liquidaciones').checked,
-    macal: document.getElementById('macal').checked,
-    capitalRemates:  document.getElementById('capitalremates').checked
-  }
-}
 
 function getCheckedBoxes() {
   const checkboxIds = ['pjud', 'economicos', 'PYL', 'liquidaciones', 'macal', 'capitalremates'];

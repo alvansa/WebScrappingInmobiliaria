@@ -58,11 +58,10 @@ function formatDiaEntrega(texto) {
     if (!texto || typeof texto !== 'string') return texto;
     const t = sinTildes(texto.toLowerCase()).replace(/\s+/g, ' ');
 
-    let dia = null;
     const antes = anticipacion(t);
     if (antes) return antes; // "3 dias antes" / "72hrs antes" no llevan hora de cierre
 
-    dia = fecha(t) || diasSemana(t);
+    let dia = fecha(t) || diasSemana(t);
     if (!dia && /\bdia\s+(?:habil\s+)?(?:inmediatamente\s+)?(?:anterior|precedente)\b|\banterior\b/.test(t)) dia = 'dia anterior';
     if (!dia && /\bmismo\s+dia\b|\bdia\s+(?:fijado|senalado|señalado)\b/.test(t)) dia = 'mismo dia';
     if (!dia) return texto;

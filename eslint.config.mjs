@@ -6,7 +6,7 @@ import eslintConfigPrettier from "eslint-config-prettier";
 export default defineConfig([
 
   {
-    ignores : ["node_modules/**", "out/**", "build/**"]
+    ignores: ["node_modules/**", "out/**", "build/**", "coverage/**", ".github/modernize/**"]
   },
 
   js.configs.recommended,
@@ -15,15 +15,23 @@ export default defineConfig([
     files: ["**/*.{js,mjs,cjs}"], plugins: { js }, extends: ["js/recommended"], languageOptions: { globals: globals.browser }
   },
 
-  { 
+  {
     files: ["**/*.js"],
-    languageOptions: { 
+    languageOptions: {
       sourceType: "commonjs",
       globals: {
         ...globals.node,
         ...globals.jest,
       }
-     } },
+    }
+  },
+  {
 
-     eslintConfigPrettier,
+    rules: {
+
+      "no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
+    },
+  },
+
+  eslintConfigPrettier,
 ]);

@@ -1,4 +1,6 @@
 
+let tribunalesPorCorte;
+
 // Manejar cambio en selección de corte
 document.getElementById('corteSelect').addEventListener('change', function () {
   const corteSeleccionado = this.value;
@@ -65,4 +67,5 @@ document.getElementById('searchCaseBtn').addEventListener('click', async () => {
 async function loadTribunales() {
   tribunalesPorCorte = await window.searchSingleAPI.obtainTribunalesJuzgado();
 }
+
 loadTribunales();

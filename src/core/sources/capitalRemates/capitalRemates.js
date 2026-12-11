@@ -1,9 +1,7 @@
 const axios = require('axios');
 const cheerio = require('cheerio');
-const { log } = require('winston');
 
 const listUserAgents = require('#utils/userAgents2.json');
-const caso = require('#models/caso/caso.js')
 const CasoBuilder = require('#models/caso/casoBuilder.js'); 
 const {fakeDelay} = require('#utils/delay.js');
 const logger = require('#utils/logger.js');   
@@ -42,7 +40,7 @@ class CapitalRemates{
             //TODO: agregar cosas para que funcione, que cosas, nose
             const url = `https://capitalremates.cl/remate-api/list?fecha_desde=${fechaDesde}&fecha_hasta=${fechaHasta}&draw=1&length=100&start=${start}`;
             const index = Math.floor(Math.random() * listUserAgents.length ); 
-            const userAgent = listUserAgents[0];
+            const userAgent = listUserAgents[index];
             const response = await fetch( url, { headers:{
                 'User-Agent' : userAgent,
                 'Accept': 'application/json, text/plain, */*',
@@ -55,8 +53,6 @@ class CapitalRemates{
             );
 
             logger.info(`Response status ${response.status} user Agent usado: ${userAgent}`)
-            // logger.info(`Respuesta : ${JSON.stringify(response,null,2)}`)
-            // logger.info(`Respuesta : ${response.text()}`)
             const data = await response.json();
             logger.info(`Remates obtenidos desde API: ${data.data.length}`);
             links = this.addLinks(links,data.data);
@@ -83,19 +79,12 @@ class CapitalRemates{
 
     static async getRematesFromLinks(listOfAuctions){
         const remates = []; 
-        let counter = 0;    
         for(let auction of listOfAuctions){
             const {link, fecha, tipoDerecho} = auction;
             if(tipoDerecho && tipoDerecho.toLowerCase().includes('derecho')){
                 continue;
             }
-            // logger.info(`Obteniendo datos numero: ${counter}`);
-            counter++;
-                
             await fakeDelay(2,5);
-            // if(counter > 5){
-            //     return remates;
-            // }
             const response = await this.fetchSingleLink(link);
             if(!response){
                 logger.warn(`No se pudo obtener datos desde el link: ${link}`);
@@ -149,10 +138,6 @@ class CapitalRemates{
             latitud = parseFloat(coords[0]);
             longitud = parseFloat(coords[1]);
         }
-
-        const $p = $(".ficha-hero p").filter((i, el) => $(el).text().includes(" - "));
-        const texto = $p.text().trim();
-        const [fecha, hora] = texto.split(" - ");
         const linkMaps = `https://www.google.com/maps/place/${latitud},${longitud}`
         
         const [comuna, region] = $('.inmueble-stat-value').map((i, el) => $(el).text().trim()).get();
@@ -239,11 +224,6 @@ class CapitalRemates{
         return axiosInstance;
     }
     static getRandomHeaders() {
-        const userAgents = [
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
-            'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
-            'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
-        ];
 
         return {
             'User-Agent': listUserAgents[Math.floor(Math.random() * listUserAgents.length)],

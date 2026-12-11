@@ -13,7 +13,7 @@ class EconomicosSource {
 
     getName() {return "economicos";}
 
-    async fetch(startDate, endDate, options) {
+    async fetch(startDate, endDate, _options) {
         if (this.emptyMode) {
             return [];
         }
@@ -29,7 +29,6 @@ class EconomicosSource {
 
         fechaInicio.setDate(fechaInicio.getDate() - 40);
 
-
         if (this.isTestMode) {
             fechaInicio = stringToDate(startDate, 'YMD');
             fechaFin = stringToDate(endDate, 'YMD');
@@ -37,8 +36,6 @@ class EconomicosSource {
 
         this.logger.info(`Fechas para Economicos - Fecha Inicio: ${fechaInicio}, Fecha Fin: ${fechaFin} is test mode: ${this.isTestMode}`);
 
-
-        // return [];
         let casos = [];
         try {
             const economico = new Economico(this.browser, fechaInicio, fechaFin, fixStartDate, fixEndDate, this.isTestMode, this.showWindow);

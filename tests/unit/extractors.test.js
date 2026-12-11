@@ -545,7 +545,7 @@ describe('plazo: patrones antiguos devuelven la frase completa', () => {
 });
 
 describe('direccion: calle siempre al inicio y sin texto corrido (avisos reales)', () => {
-    const {REGEX_CALLE, cleanDirection} = require('#sources/economico/extractors/directionClean.js');
+    const {cleanDirection} = require('#sources/economico/extractors/directionClean.js');
     const casos = require('../textos/Direcciones');
     const { procesarDatosRemate } = require('#sources/economico/datosRemateEmol.js');
     const Caso = require('#models/caso/caso.js');

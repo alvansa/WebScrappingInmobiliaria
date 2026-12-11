@@ -48,7 +48,7 @@ class HttpClient {
                             return this.client(originalRequest);
                         } catch (retryError) {
                             if (i === this.retries - 1) {
-                                logger.error('All retry attempts failed');
+                                logger.error(`All retry attempts failed ${retryError}`);
                                 break;
                             }
                         }

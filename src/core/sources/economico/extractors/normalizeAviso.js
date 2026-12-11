@@ -9,7 +9,7 @@
 function normalizeAviso(texto) {
     if (!texto || typeof texto !== 'string') return texto;
     return texto
-        .replace(/[   ]/g, ' ')
+        .replace(/\s/g, ' ')
         .replace(/&nbsp;/gi, ' ')
         // "dela"/"delos"/"delas" pegados (la palabra suelta "dela" no existe en español)
         .replace(/\bdela\b/gi, m => (m[0] === 'D' ? 'De la' : 'de la'))

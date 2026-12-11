@@ -7,7 +7,7 @@ class MacalSource {
     
     getName() { return 'macal'; }
 
-    async fetch(startDate, endDate, { event, mainWindow, emptyMode, testMode }) {
+    async fetch(_startDate, _endDate, { _event, _mainWindow, _emptyMode, _testMode }) {
         return [];
     }
 }

@@ -393,7 +393,7 @@ class MainApp{
         });
 
         // Funcion para obtener todos los tribunales, cortes y sus respectivos numeros para su busqueda en pjud.
-        ipcMain.handle('obtainTribunalesJuzgado', async (event) => {
+        ipcMain.handle('obtainTribunalesJuzgado', async () => {
             return tribunalesPorCorte;
         })
 

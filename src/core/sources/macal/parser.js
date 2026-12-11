@@ -33,7 +33,7 @@ class PropertyParser {
             };
         } catch (error) {
             logger.error('Error parsing API response:', error);
-            throw new Error(`Failed to parse API response: ${error.message}`);
+            throw new Error(`Failed to parse API response: ${error.message}`, {cause: error});
         }
     }
 
@@ -151,7 +151,7 @@ class PropertyParser {
 
         dimensions = dimensions.replace(/,/g, '.'); // Reemplaza comas por puntos para decimales
         try {
-            const match = dimensions.match(/([\d\.]+)\s*(m2|ha)/i);
+            const match = dimensions.match(/([\d\\.]+)\s*(m2|ha)/i);
             if (!match) return null;
             // if(match[1].includes(",")){
             //     match[1] = match[1].replace(/\./g,"").replace(/,/g,".");

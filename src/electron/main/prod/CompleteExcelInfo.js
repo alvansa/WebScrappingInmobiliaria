@@ -1,16 +1,12 @@
 const XLSX = require('xlsx');
-// const fs = requre('fs');
-// const path = require('path');
 
-// const Caso = require('#models/caso/caso.js');
 const CasoBuilder = require('#models/caso/casoBuilder.js');
 const GestorRematesPjud = require('#sources/pjud/GestorRematesPlay.js');
-const SpreadSheetManager = require('#enrichers/spreadSheet/SpreadSheetManager.js')
-// const {createExcel} = require('#exporters/excel/createExcel.js')
 const excelRowWriter = require('#exporters/excel/excelRowWriter.js');
 const {obtainCorteJuzgadoNumbers} = require('#utils/corteJuzgado.js');
 const {stringToDate,formatDateToDDMMAA} = require('#utils/cleanStrings.js');   
 const {matchJuzgado, matchRol} = require('#utils/compareText.js');
+
 const config = require('#config');
 const logger = require('#utils/logger.js');
 
@@ -164,7 +160,7 @@ class CompleteExcelInfo{
         }
     }
 
-    static async searchRepeatedCases(excelBase, excelNuevo, isDevMode) {
+    static async searchRepeatedCases(excelBase, excelNuevo, _isDevMode) {
 
         const wbBase = XLSX.readFile(excelBase, {cellDates: true});
         const wsBase = wbBase.Sheets[wbBase.SheetNames[0]];
@@ -197,17 +193,6 @@ class CompleteExcelInfo{
         this.saveNewExcel(wbNew, wsNew, lastRowNew, excelNuevo);
     }
 
-    static async newSearchRepeatedCases(newInfo,isDevMode){
-        const wbNew = XLSX.readFile(newInfo, {cellDates: true});
-        const wsNew = wbNew.Sheets[wbNew.SheetNames[0]];
-
-        const baseInfo = await SpreadSheetManager.processData(isDevMode);
-        console.log("largo de los datos obtenidos: ", baseInfo.length)
-
-        const findedCausas = this.newFindRepeatedAuctions(baseInfo, wsNew, isDevMode);
-        return 0;
-    }
-
     static saveNewExcel(wb, ws, lastRow, filePath) {
         this.formatCells(ws);
         // createExcel.cambiarAnchoColumnas(ws);
@@ -229,7 +214,6 @@ class CompleteExcelInfo{
         const findedCausas = [];
         const lastRowBase = this.obtainLastRow(wsBase);
         console.log(`Last Row Base: ${lastRowBase}`);
-        let actualRowBase = lastRowBase;
         let lastRowNew = 6;
 
         while(wsNew[`${config.FECHA_REM}${lastRowNew}`]){
@@ -239,7 +223,7 @@ class CompleteExcelInfo{
                 continue;
             }
 
-            actualRowBase = lastRowBase;
+            let actualRowBase = lastRowBase;
             while(actualRowBase >= 1){
 
                 const cellCausa = wsBase[`${config.CAUSA}${actualRowBase}`];
@@ -255,62 +239,6 @@ class CompleteExcelInfo{
         return findedCausas;
     }
 
-    static newFindRepeatedAuctions(baseInfo, newInfo,isDevMode){
-        let findedAuctions;
-
-        findedAuctions = this.obtainNewAuctionsFromExcel(newInfo);
-        let cont = 1;
-        // console.log(findedAuctions);
-        // for(let newAuction of findedAuctions.keys()){
-        //     const newData = findedAuctions.get(newAuction)
-        //     findedAuctions.set(newAuction,{...newData,cont})
-        //     cont++;
-        // }
-        let index = 0;
-        for(let auction of baseInfo){
-            index++;
-            const {causa, juzgado,comuna, rol, isValid} = this.obtainDataLine(auction)
-            
-            if(!isValid){
-                continue;
-            }
-            if(findedAuctions.has(causa)){
-                console.log("Encontrada ",findedAuctions.get(causa));
-                console.log(`Econtrada causa ${baseInfo[index][10]}`);
-            }
-
-        }
-    }
-
-    static obtainDataLine(auction){
-        let isValid = true;
-        const indexCausa = config.obtenerNumero('CAUSA');
-        const indexJuzgado = config.obtenerNumero('TRIBUNAL');
-        const indexComuna = config.obtenerNumero('COMUNA');
-        const indexRol = config.obtenerNumero('ROL');
-
-        const datos = {
-            causa : auction[indexCausa],
-            juzgado : auction[indexJuzgado],
-            comuna : auction[indexComuna],
-            rol : auction[indexRol],
-        }
-        if(!datos.causa || !datos.juzgado){
-            isValid = false;
-            return { ...datos, isValid }
-        }
-
-        const causaMatch = datos.causa.match(/C-\d+-\d+/i);
-        
-        if(!causaMatch){
-            isValid = false;
-            return { ...datos , isValid };
-
-        }
-        datos.causa = causaMatch[0].toUpperCase();
-
-        return { ...datos, isValid };
-    }
 
     static obtainNewAuctionsFromExcel(wsNew){
         const auctions = new Map();
@@ -370,7 +298,6 @@ class CompleteExcelInfo{
         }
         let causaBase = baseCaseCell.v.toUpperCase().replace(/\s*/g, '');;
         if(!causaBase){
-            isValid = false;
             return false;
         }   
         const causaMatch = causaBase.match(/C-\d+-\d+/);

@@ -62,7 +62,7 @@ for (const file of jsFiles) {
   while ((m = importRe.exec(content))) specs.add(m[1]);
 
   for (const spec of specs) {
-    let resolvedBase = null;
+    let resolvedBase;
     if (spec.startsWith('./') || spec.startsWith('../')) {
       resolvedBase = path.normalize(path.join(dir, spec)).split(path.sep).join('/');
     } else if (spec.startsWith('#')) {

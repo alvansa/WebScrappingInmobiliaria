@@ -1,4 +1,3 @@
-const puppeteer = require("puppeteer-core");
 const path = require("path");
 const fs = require("fs");
 const os = require("os");
@@ -107,8 +106,7 @@ class BoletinConcursal {
     }
     async procesarFila(row, fechaInicio, fechaFin, downloadPath, downloadedFiles, casos, fechaHoy) {
         // Extrae la informacion de la fila
-        const [nombreCell, dateCell, martillero] = await Promise.all([
-            row.$eval('td:nth-child(1)', el => el.textContent.trim()),
+        const [dateCell, martillero] = await Promise.all([
             row.$eval('td:nth-child(2)', el => el.textContent.trim()),
             row.$eval('td:nth-child(3)', el => el.textContent.trim()),
         ]);
@@ -197,10 +195,10 @@ class BoletinConcursal {
             }, 100);
 
             // Tiempo límite para evitar bloqueos
-            const timeout = setTimeout(() => {
-                clearInterval(interval); // Asegura detener el intervalo si no se encuentra un archivo
-                reject(new Error('Tiempo de espera excedido para un archivo nuevo.'));
-            }, 8000); // 5 segundos por intento
+            // const timeout = setTimeout(() => {
+            //     clearInterval(interval); // Asegura detener el intervalo si no se encuentra un archivo
+            //     reject(new Error('Tiempo de espera excedido para un archivo nuevo.'));
+            // }, 8000); // 5 segundos por intento
         });
     }
 }

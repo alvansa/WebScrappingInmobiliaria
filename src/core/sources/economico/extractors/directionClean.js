@@ -191,9 +191,9 @@ function limpiarTramo(tramo, comunasRegex) {
         .replace(/\s+,/g, ',')
         .replace(/,(\s*,)+/g, ',')
         .replace(/\s{2,}/g, ' ')
-        .replace(/^[\s,;.:\-]+/, '')
+        .replace(/^[\s,;.:\\-]+/, '')
         // "a" suelta al final se descarta, salvo que sea la letra de "mz a", "torre a", "block a"...
-        .replace(/(?:[\s,;.:\-]|\s(?:de|del|en|y|la|el|los|las|al|que|con|por)|(?<!\b(?:mz|torre|block|lote|sitio|etapa|casa|sector|letra))\sa)+$/i, '')
+        .replace(/(?:[\s,;.:\\-]|\s(?:de|del|en|y|la|el|los|las|al|que|con|por)|(?<!\b(?:mz|torre|block|lote|sitio|etapa|casa|sector|letra))\sa)+$/i, '')
         .trim();
 }
 

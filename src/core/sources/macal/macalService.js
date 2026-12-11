@@ -144,8 +144,6 @@ class MacalService {
             per_page = 18,
             commune,
             property_type,
-            price_min,
-            price_max,
             ...otherFilters
         } = filters;
 
@@ -234,9 +232,6 @@ class MacalService {
 
         const casos = [];
         for (let property of allProperties) {
-            let comuna, lat, long, mapa, rolPropiedad, causaPropiedad, juzgado = null;
-
-
             const link = `https://www.macal.cl/propiedades/${property.id}`;
 
             const caso = new CasoBuilder(new Date(),link, MACAL).construir();
@@ -244,19 +239,16 @@ class MacalService {
             if (property.other_features) {
                 const rol = property.other_features.find(feat => feat.label.toLowerCase().includes('rol de '));
                 if (rol) {
-                    rolPropiedad = rol.value;
                     caso.rolPropiedad = rol.value
                 }
 
                 const causa = property.other_features.find(feat => feat.label.toLowerCase().includes('causa'));
                 if (causa) {
-                    causaPropiedad = causa.value;
                     caso.causa = causa.value
                 }
 
                 const mandante = property.other_features.find(feat => feat.label.toLowerCase().includes('mandante'));
                 if(mandante){
-                    juzgado = mandante.value;
                     caso.juzgado = mandante.value
                 }
 
@@ -270,8 +262,8 @@ class MacalService {
             if (property.property_location) {
                 const location = property.property_location;
                 caso.comuna = location.commune
-                lat = location.lat || null;
-                long = location.lng || null;
+                let lat = location.lat || null;
+                let long = location.lng || null;
                 logger.debug(`caso: ${property.id} location: ${JSON.stringify(location, null, 2)} lat ${lat} y long ${long}`);
                 if (lat && long) {
                     const link = `https://www.google.com/maps/place/${lat},${long}`;
@@ -320,7 +312,7 @@ class MacalService {
                             features[abbr] = cleanValue ? cleanValue + 'm2' : value;
                         }else{
                             // console.log(`Parsing superficie value without m2: ${value} y label: ${label}`);
-                            const numericValue = value.replace(/,/,'.').replace(/[^\d\.]/g, '');
+                            const numericValue = value.replace(/,/,'.').replace(/[^\d\\.]/g, '');
                             // console.log(`Parsed superficie numeric value: ${numericValue}`);
                             if (numericValue) features[abbr] = numericValue + 'ha';
                         }

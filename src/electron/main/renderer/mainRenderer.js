@@ -62,18 +62,6 @@ document.getElementById('openSettingsWindow').addEventListener('click', () => {
   window.api.openWindow('settings'); 
 });
 
-// checkFPMG.addEventListener('click', async () => { 
-//   showWaitingProcess(true);
-//   // Llama a tu función que procesa el archivo
-//   await window.ladrilleroAPI.checkFPMG();
-//   showWaitingProcess(false)
-//   alert('Ladrillos Obtenidos');
-// });
-
-// function showWaitingProcess(show){
-//   const modal = document.getElementById('waitingModalProcess');
-//   modal.style.display = show ? 'flex' : 'none';
-// }
 
 function showWaitingProcessLadrillo(show){
   const modal = document.getElementById('ladrilloWaitingModalProcess');

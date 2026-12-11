@@ -6,7 +6,7 @@ class PYLSource {
 
     getName() {return "PYL";}
 
-    async fetch(startDate, endDate, options) {
+    async fetch(_startDate, _endDate, _options) {
         return [];
     }
 }
