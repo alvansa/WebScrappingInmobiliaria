@@ -11,6 +11,9 @@
 tree.txt
 unit.js
 
+# Archivos de macOS
+.DS_Store
+
 # Archivos cache
 .cache/
 .cache/puppeteer/
