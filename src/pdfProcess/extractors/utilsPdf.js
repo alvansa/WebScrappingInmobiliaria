@@ -21,10 +21,4 @@ function isLawsuit(text) {
     return false;
 }
 
-function consoleDebug(isDebug, msg) {
-    if (isDebug) {
-        console.log(msg);
-    }
-}
-
-module.exports = { obtainType, isLawsuit, consoleDebug }
+module.exports = { obtainType, isLawsuit }

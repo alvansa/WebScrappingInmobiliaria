@@ -31,14 +31,12 @@ class PjudPlaywright {
 
             await this.page.waitForSelector('#btnConsultaRemates.btn.btn-primary', { state: 'visible' });
 
-            // En Playwright, se recomienda usar page.click() en lugar de evaluate
             await this.page.click('#btnConsultaRemates');
-            console.log("Botón de consulta clickeado");
+            logger.debug("Botón de consulta clickeado");
 
             // Esperar a que la tabla aparezca
-            console.log("Esperando tabla");
             await this.page.waitForSelector('#dtaTableDetalleRemate', { state: 'visible' });
-            console.log("Tabla encontrada");
+            logger.debug("Tabla encontrada");
 
             while (tienePaginaSiguiente) {
                 try {
@@ -51,7 +49,7 @@ class PjudPlaywright {
                     const hayAvisoError = await avisoSoporte.isVisible();
 
                     if (hayAvisoError) {
-                        console.warn("⚠️ Se detectó el mensaje de soporte dentro del iframe. Saliendo del bucle...");
+                        logger.warn("⚠️ Se detectó el mensaje de soporte dentro del iframe. Saliendo del bucle...");
                         break; // Sale inmediatamente del while
                     }
                     let firstRowContent = await this.getPrimeraLinea();
@@ -61,7 +59,7 @@ class PjudPlaywright {
                     paginaActual++;
                     await fakeDelay(5, 10);
                 } catch (error) {
-                    console.error('Error en el while de getPJUD:', error);
+                    logger.error(`Error en el while de getPJUD: ${error}`);
                     break;
                 }
             }
@@ -70,7 +68,7 @@ class PjudPlaywright {
             logger.info(`Ultima pagina procesada: ${paginaActual}, cantidad de casos obtenidos: ${tableData.length}`);
             return { 'casos': tableData, 'pageNumber': paginaActual };
         } catch (error) {
-            console.error('Error en la función getPJUD:', error.message);
+            logger.error(`Error en la función getPJUD: ${error.message}`);
             if(this.page && !this.page.isClosed()){
                 this.page.close();
             }
@@ -87,8 +85,7 @@ class PjudPlaywright {
             return this.page;
 
         } catch (err) {
-            console.error("Fallo al buscar la audiencia de remates:", err.message);
-            // Podrías intentar un fallback: buscar el botón que ejecuta esa acción y hacer clic
+            logger.error(`Fallo al buscar la audiencia de remates: ${err.message}`);
             return this.page;
         }
     }
@@ -111,10 +108,8 @@ class PjudPlaywright {
         await this.page.evaluate(({selector, date}) => {
             const dateField = document.querySelector(selector);
             dateField.value = date;
-            // Si necesitas disparar evento change, descomenta:
-            // dateField.dispatchEvent(new Event('change', { bubbles: true }));
         }, {selector, date});
-        console.log('seteando fecha:', selector);
+        logger.debug(`seteando fecha: ${selector}`);
     }
 
     async getPrimeraLinea() {
@@ -166,7 +161,7 @@ class PjudPlaywright {
     async manejarPaginaSiguiente(firstRowContent) {
         const nextButton = await this.page.$('#sigId');
         if (nextButton) {
-            console.log("Elemento 'Siguiente' encontrado, haciendo clic.");
+            logger.debug("Elemento 'Siguiente' encontrado, haciendo clic.");
             await nextButton.click();
 
             // Esperar a que cambie el contenido de la primera fila
@@ -183,10 +178,10 @@ class PjudPlaywright {
                 { timeout: 10000 },
                 firstRowContent
             );
-            console.log("Esperando nueva tabla después del clic");
+            logger.debug("Esperando nueva tabla después del clic");
             return true;
         } else {
-            console.log("No hay más páginas.");
+            logger.debug("No hay más páginas.");
             return false;
         }
     }
@@ -201,9 +196,9 @@ class PjudPlaywright {
 
         fs.writeFile(rutaArchivo, contenido, (err) => {
             if (err) {
-                console.error('Error al escribir en el archivo:', err);
+                logger.error(`Error al escribir en el archivo: ${err}`);
             } else {
-                console.log('Datos escritos correctamente en el archivo de texto.');
+                logger.debug('Datos escritos correctamente en el archivo de texto.');
             }
         });
     }
@@ -221,7 +216,7 @@ class PjudPlaywright {
         if (optionToSelect) {
             await page.selectOption('#selCuaderno', optionToSelect.value);
         } else {
-            console.log('La opción deseada no se encuentra en el select.');
+            logger.warn('La opción deseada no se encuentra en el select.');
         }
     }
 
@@ -229,16 +224,16 @@ class PjudPlaywright {
         try {
             await page.waitForSelector("#historiaCiv", { timeout: 10000 });
             const rows = await page.$$('#historiaCiv .table tbody tr');
-            console.log(rows.length);
+            logger.debug(`${rows.length}`);
             for (const row of rows) {
                 try {
                     await this.procesarFila(page, row);
                 } catch (error) {
-                    console.error(`Error processing row: ${error.message}`);
+                    logger.error(`Error processing row: ${error.message}`);
                 }
             }
         } catch (error) {
-            console.error('Error en la función getDatosTablaRemate:', error);
+            logger.error(`Error en la función getDatosTablaRemate: ${error}`);
             return [];
         }
     }
@@ -250,7 +245,7 @@ class PjudPlaywright {
         if (descripcion === 'Cumple lo ordenado') {
             const button = await row.$('td:nth-child(3) a');
             if (!button) {
-                console.log('No se encontró el botón');
+                logger.warn('No se encontró el botón');
                 return ERROR;
             }
             await button.click();
@@ -270,43 +265,19 @@ class PjudPlaywright {
         ]);
         const button = await row.$('a');
         if (!button) {
-            console.log('No se encontró el botón para descargar el PDF de ', referencia);
+            logger.warn(`No se encontró el botón para descargar el PDF de  ${referencia}`);
             return ERROR;
         }
         await button.click();
-        console.log('Descargando PDF de ', referencia);
+        logger.debug(`Descargando PDF de ${referencia}`);
     }
 
     async datosFromPjud() {
         const datos = await this.getPJUD();
-        console.log('Datos conseguidos del pjud', datos.length);
+        logger.debug(`Datos conseguidos del pjud ${datos.length}`);
         return datos;
     }
 }
 
-// Función auxiliar que está fuera de la clase (no usada en el original realmente)
-// async function datosFromPjud(fechaInicio, fechaFin) {
-//     // Esto no está implementado porque getPJUD no es global. Se deja como estaba.
-//     console.warn("Esta función no está implementada correctamente en el original");
-//     return [];
-// }
-
-// async function main() {
-//     // Ejemplo de uso con Playwright (lanzando webkit/Safari o chromium)
-//     const { webkit } = require('playwright');
-//     const browser = await webkit.launch({ headless: false }); // Para ver lo que pasa
-//     const page = await browser.newPage();
-//     await page.goto('URL_DEL_SITIO'); // Reemplazar con la URL real
-
-//     const pjud = new Pjud(browser, page, '11/11/2024', '12/11/2024');
-//     const datos = await pjud.datosFromPjud();
-//     console.log("datos conseguidos", datos.length);
-//     pjud.writeData(datos);
-
-//     await browser.close();
-// }
-
-// Si quieres ejecutar main, descomenta:
-// main();
 
 module.exports = PjudPlaywright;

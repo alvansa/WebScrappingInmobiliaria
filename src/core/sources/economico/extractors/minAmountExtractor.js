@@ -1,4 +1,5 @@
 
+const {logger} = require('#utils/logger.js')
 //Obtiene el monto minimo por el cual iniciara el remate.
 function extractMinAmount(data, isDebug = false) {
     // const regexPatronBase = "(?:subasta|m[íi]nim[oa]|rematar|propiedad)\\s*[,a-zA-ZáéíóúÑñ:º0-9\\s]*\\s+";
@@ -14,16 +15,14 @@ function extractMinAmount(data, isDebug = false) {
     ];
     const dataNormalizada = data.replace(/(\d)\s(?=\d{1,3}(?:\.\d{3})+)/g, '$1').replace(/\n/g, " ");
     const regexList = buscarOpcionesMontoMinimo(dataNormalizada, regexMontoMinimo, isDebug);
-    // console.log("RegexList: ",regexList);
     let montoFinal = buscarMontosFinal(regexList, regexMontoMinimo);
-    // console.log(`1 mas arriba Monto minimo valido: ${montoFinal.monto} y moneda ${montoFinal.moneda}`);
     if (montoFinal) {
         return montoFinal;
     }
     return null;
 }
 
-function buscarOpcionesMontoMinimo(data, regexMontoMinimo, isDebug) {
+function buscarOpcionesMontoMinimo(data, regexMontoMinimo) {
     let regexList = [];
     const regexBuscarOpciones = [
         new RegExp(regexMontoMinimo[0], "gi"),
@@ -34,9 +33,7 @@ function buscarOpcionesMontoMinimo(data, regexMontoMinimo, isDebug) {
     for (let regex of regexBuscarOpciones) {
         const posibleMonto = data.match(regex);
         if (posibleMonto) {
-            if(isDebug){
-                console.log('Encontrado monto minimo : ', regex)
-            }
+            logger.debug('Encontrado monto minimo : ', regex)
             regexList.push(...posibleMonto);
         }
     }

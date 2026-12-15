@@ -1,3 +1,5 @@
+const {logger} = require('#utils/logger.js')
+
 const {BANCOS} = require('#models/caso/datosLocales.js');
 
 function processMortageBank(text,demandPart = null, logData = false){
@@ -16,7 +18,7 @@ function processMortageBank(text,demandPart = null, logData = false){
 
     let indexHipoteca;
 
-    if(logData) console.log("Texto para buscar banco: ",normalizeText)
+    logger.debug(`Texto para buscar banco: ${normalizeText}`)
 
     const listadoInicios = [
         'hipotecas?\\s*:',
@@ -29,9 +31,8 @@ function processMortageBank(text,demandPart = null, logData = false){
         'hipoteca\\s*\\s*-\\s*'
     ]
 
-    if(logData) console.log("Texto normalizado: ",normalizeText)
+    logger.debug(`Texto normalizado: ${normalizeText}`);
 
-    // console.log("Buscando inicio de hipoteca");
     for (let inicio of listadoInicios) {
         const regex = new RegExp(inicio, 'i'); // 'i' para case insensitive
         if (regex.test(normalizeText)) {
@@ -41,9 +42,7 @@ function processMortageBank(text,demandPart = null, logData = false){
     }
 
     startText = normalizeText.substring(indexHipoteca)
-    if (logData) {
-        console.log("valor ",startText)
-    } 
+    logger.debug(`valor ${startText}`)
 
     if(demandPart){
         BANCOS.push(demandPart.toLowerCase());
@@ -62,10 +61,10 @@ function processMortageBank(text,demandPart = null, logData = false){
     }
 
     if (!indexHipoteca) {
-        if (logData) console.log("no se encontro texto inicial")
+        logger.debug("no se encontro texto inicial")
         const regex = new RegExp('registro\\s*de\\s*hipotecas\\s*y\\s*gravamenes','i');
         if(!regex.test(normalizeText)){
-            if(logData) console.log("no se encontro registro de hipotecas y gravamenes")
+            logger.debug("no se encontro registro de hipotecas y gravamenes")
             return null;
         }
         const sinAnotaciones = searchAnotaciones(startText);
@@ -78,14 +77,14 @@ function processMortageBank(text,demandPart = null, logData = false){
     return null;
 }
 
-function findBankWithPoint(text, BANCOS,logData){
+function findBankWithPoint(text, BANCOS){
     const endIndex = text.indexOf('++');
     if(!endIndex){
         return null;
     }
 
     const alterText = text.substring(0,endIndex);
-    if(logData) console.log(`Texto a buscar el banco: ${alterText}`)
+    logger.debug(`Texto a buscar el banco: ${alterText}`)
     const banco = searchBank(alterText, BANCOS);
     return banco;
 

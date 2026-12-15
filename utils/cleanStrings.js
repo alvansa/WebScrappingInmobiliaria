@@ -1,4 +1,4 @@
-
+const {logger} = require('#utils/logger.js')
 function cleanInitialZeros(cadena) {
     // Encuentra el primer índice donde el carácter no es '0'
     let indice = 0;
@@ -82,24 +82,19 @@ function formatDateToDDMMAA(date) {
     return `${day}-${month}-${year}`;
 }
 
-
-
-
-function convertDate(dateString, isDev = false) {
+function convertDate(dateString) {
     if(!dateString){
         return null;
     }
     let date = stringToDate(dateString);
-    if(isDev) console.log("Date after parseSpreadSheeToDate: ",date);   
+    logger.debug(`Date after parseSpreadSheeToDate: ${date}`);   
     if (isValidDate(date)) {
         return date;
     } else {
         date = parseSpanishDate(dateString);
-        if (isDev) console.log("Date after parseSpanishDate: ", date);   
+        logger.debug(`Date after parseSpanishDate: ${date}`);   
         return date;
     }
-
-
 }
 
 function parseSpanishDate(dateString) {

@@ -8,6 +8,7 @@ const pie = require('puppeteer-in-electron');
 require('dotenv').config();
 
 const { delay } = require('#utils/delay.js');
+const {logger} = require('#utils/logger.js')
 
 const downloadPath = path.join(os.homedir(), "Documents", "infoRemates/pdfDownload");
 
@@ -21,9 +22,7 @@ async function downloadPdfFromUrl(browser,url) {
     const pdfName = `boletin_${Date.now()}.pdf`;
     const pdfPath = path.join(downloadPath, pdfName);
  
-    console.log("probando la funcion inicial para descargar el pdf");
     try{
-
         page.on('request', req => {
             if (req.url() === url) {
                 const file = fs.createWriteStream(pdfPath);
@@ -34,15 +33,12 @@ async function downloadPdfFromUrl(browser,url) {
         const customUA = userAgents[randomIndex].userAgent;
         await page.setUserAgent(customUA);
         await page.goto(url);
-        // await page.setRequestInterception(true);
         await delay(3000);
-        //Leer el pdf descargado
-        // resultado = await ProcesarBoletin.convertPdfToText(pdfPath);
 
         window.destroy();
         return true;
     }catch(error){
-        console.error('Error al hacer la petición:', error.message);
+        logger.error(`Error al hacer la petición: ${error.message}`);
         await browser.close();
         return false;
     }
@@ -85,11 +81,9 @@ async function checkUserAgent(browser,url){
 
     window.destroy();
 
-    console.log("User Agent configurado:", userAgents[randomIndex]," de la lista ", userAgents);
-    console.log("Tipo de los user Agents: ",typeof userAgents, " y su longitud: ", userAgents.length);  
+    logger.debug(`User Agent configurado: ${userAgents[randomIndex]} de la lista ${userAgents}`);
+    logger.debug(`Tipo de los user Agents: ${typeof userAgents}  y su longitud: ${userAgents.length}`);  
     return customUA;
 }
 
-
 module.exports = { downloadPdfFromUrl,checkUserAgent };
-// Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36

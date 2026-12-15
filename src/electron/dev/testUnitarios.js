@@ -54,16 +54,16 @@ class testUnitarios{
 
         }else if(arg === 'uploadedText'){
             result = testTextoArgs(this.args[1]);
-            console.log(`Resultado de caso test texto args: ${JSON.stringify(result,null,2)}`);
+            logger.info(`Resultado de caso test texto args: ${JSON.stringify(result,null,2)}`);
             return result;
 
         }else if(arg === 'downloadPDF'){
             logger.info("Descargando PDF ubicado en: ",this.args[1]);
             result = await downloadPdfFromUrl(this.browser,this.args[1]);
             if(result){
-                console.log(`Resultado de descargar el pdf exitoso`);
+                logger.info(`Resultado de descargar el pdf exitoso`);
             }else{
-                console.log(`Resultado fallido de descarga`);
+                logger.warn(`Resultado fallido de descarga`);
             }
 
 
@@ -74,27 +74,18 @@ class testUnitarios{
             for(let pdf of this.args[1]){
                 logger.info("Leyendo PDF ubicado en: ",pdf);
                 result = await ProcesarBoletin.convertPdfToText(pdf,1);
-                if(this.devMode){
-                    console.log(`---------\n${result}\n----------------`);
-                }
+                logger.debug(`---------\n${result}\n----------------`);
                 processPDF.processInfo(result);
             }
             if(newExcel){
-                console.log("Creando excel con los datos del caso de prueba\n------------------------");
+                logger.debug("Creando excel con los datos del caso de prueba\n------------------------");
                 const downloadPath = path.join(os.homedir(), "Documents", "infoRemates");
                 const excel = new createExcel(downloadPath,null,null,false,"one");
                 await excel.writeData(caso,`PDF-${caso.causa}`);
             }
 
-            console.debug("Resultados del texto introducido: ", caso.toObject());
+            logger.debug(`Resultados del texto introducido: ${caso.toObject()}`);
 
-            // const testCase = this.crearCasoPrueba();
-            // for(let pdf of this.args[1]){
-            //     const text = await ProcesarBoletin.convertPdfToText(pdf, 1);
-            //     PdfProccess.process(testCase, text, pdf);
-            // }
-
-            // console.log("Resultados del caso procesado por PdfProccess: ", testCase.toObject());
 
 
         }else if(arg === 'readEbook'){
@@ -130,7 +121,7 @@ class testUnitarios{
                     await fakeDelay(2,5);
                 }
             }catch(error){
-                console.error("Error en testMapas: ", error);
+                logger.error(`Error en testMapas: ${error}`);
             }finally{
                 if(mapasSII){
                     await mapasSII.finishPage();
@@ -144,7 +135,7 @@ class testUnitarios{
             //Write to Excel
             const Excel = new createExcel(path.join(os.homedir(), "Documents", "infoRemates"),null,null,false,"macal");
             await Excel.writeData(result2.properties,"Remates_macal");
-            console.log("Excel de Macal creado");
+            logger.info("Excel de Macal creado");
         }else if(arg === "testUserAgents"){
             const economico = new Economico(this.browser, '', '', null,null, true);
             await economico.testPage();
@@ -155,7 +146,7 @@ class testUnitarios{
 
 
             const result = await CompleteExcelInfo.searchRepeatedCases(excelBase, excelNuevo, this.devMode);
-            console.log("Resultados de la busqueda de casos repetidos:", result);
+            logger.info(`Resultados de la busqueda de casos repetidos: ${result}`);
         }else { 
             logger.warn("No se ha especificado un test valido");
         }
@@ -207,7 +198,7 @@ class testUnitarios{
             pasos,
             casoFinal: this.snapshotCaso(caso),
         };
-        console.log("Resultado de leer el ebook: ", JSON.stringify(resumen, null, 2));
+        logger.info(`Resultado de leer el ebook: ${JSON.stringify(resumen, null, 2)}`);
         return resumen;
     }
 

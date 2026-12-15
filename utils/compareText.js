@@ -37,7 +37,6 @@ function matchJuzgado(str1, str2) {
 
     const normalizado1 = normalizar(str1);
     const normalizado2 = normalizar(str2);
-    // console.log(str1, str2, normalizado1 === normalizado2)
 
     return normalizado1 === normalizado2;
 }

@@ -1,5 +1,6 @@
 const { comunas} = require('#models/caso/datosLocales.js');
 const { normalizeText } = require('#utils/textNormalizers.js');
+const {logger} = require('#utils/logger.js')
 
 const listaPreFrases = [
     "comuna de ",
@@ -9,14 +10,11 @@ const listaPreFrases = [
     // 'en '
 ];
 // Obtiene la comuna del remate a base de una lista de comunas.
-function extractDistrict(data, isPjud = false, isDebug = false) {
+function extractDistrict(data, isPjud = false) {
     const dataNormalizada = data.toLowerCase();
 
-    if (isDebug) {
-        console.log("Data normalizada en el extract district", dataNormalizada);
-        console.log("Esta activo el debug ", isDebug);
-        console.log(`Esta activado el modo pjud = ${isPjud}`);
-    }
+    logger.debug("Data normalizada en el extract district", dataNormalizada);
+    logger.debug(`Esta activado el modo pjud = ${isPjud}`);
     const listaExtra = [
         "conservador de bienes raíces de ",
         'conservador de bienes raices de ',

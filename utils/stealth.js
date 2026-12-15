@@ -1,4 +1,5 @@
 // utils/stealth.js
+const {logger} = require('#utils/logger.js')
 const { randomInt } = require('crypto');
 
 // Objeto contenedor para mantener el contexto
@@ -14,7 +15,7 @@ const HumanBehaviorSimulator = {
       await this.randomMicroInteractions(page);
       await this.randomDelay(100, 3000);
     } catch (error) {
-      console.error('Error en simulateHumanBehavior:', error);
+      logger.error(`Error en simulateHumanBehavior: ${error}`);
     }
   },
 

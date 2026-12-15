@@ -1,7 +1,5 @@
 const { contextBridge, ipcRenderer } = require('electron');
-
-
-console.log("preload loaded succefully");
+const {logger} = require('#utils/logger.js')
 
 contextBridge.exposeInMainWorld('api', {
   // Funcion de test principal para realizar pruebas unicas de funcionamientos especificos.
@@ -36,7 +34,6 @@ contextBridge.exposeInMainWorld('api', {
 
   consultaDB : async (query) => {
     const result = await ipcRenderer.invoke('consultaDB', query);
-    console.log("Resultados de la consulta en el preload :", result);
     return result;
   },
 
@@ -55,23 +52,22 @@ contextBridge.exposeInMainWorld('api', {
   searchRepeatedCases: async (excelBase, excelNuevo) => {
     try {
       const result = await ipcRenderer.invoke('search-repeated-cases', excelBase, excelNuevo);
-      console.log("Resultados de la busqueda de casos repetidos:", result);
       return result;
     } catch (error) {
-      console.error('Error al buscar casos repetidos:', error);
+      logger.error(`Error al buscar casos repetidos: ${error}`);
       throw error; // Re-lanzar el error para manejarlo en el lugar donde se llama
     }
   },
 
   openWindow : (type)=>{
-    console.log(`Tipo recibido : ${type}`)
+    logger.debug(`Tipo recibido : ${type}`)
     ipcRenderer.invoke('open-window', type);
   },
 
   onMessage : (callback)=>{ ipcRenderer.on('message-renderer',(_event,msg)=>{ callback(msg) })},
 
   countLadrillos : async (filePath) => {  
-    console.log(`llamando a la funcion countLadrillos en preload ${filePath}`);
+    logger.debug(`llamando a la funcion countLadrillos en preload ${filePath}`);
     ipcRenderer.invoke('countLadrillos',filePath) 
   },
 });

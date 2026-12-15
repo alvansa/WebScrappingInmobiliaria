@@ -67,7 +67,6 @@ const SHOW_MODE = false;
 
 const NORMAL = 0;
 
-console.log('Main loaded succefully')
 class MainApp{
     constructor(){
         this.mainWindow = null;
@@ -78,12 +77,12 @@ class MainApp{
 
         // Manejo de crashes
         process.on('uncaughtException', (error) => {
-            console.error('Uncaught Exception:', error);
+            logger.error('Uncaught Exception:', error);
             this.cleanupBeforeExit(true);
         });
 
         process.on('unhandledRejection', (reason, promise) => {
-            console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+            logger.error(`Unhandled Rejection at: ${promise} reason:${reason}`);
             this.cleanupBeforeExit(true);
         });
 
@@ -138,7 +137,7 @@ class MainApp{
         if(isDevMode){
             this.mainWindow.loadFile(path.join(__dirname, 'windows/dev.html'));
             this.mainWindow.webContents.openDevTools({mode:'right'});
-            console.log("DevTools opened", isDevMode);
+            logger.debug(`DevTools opened ${isDevMode}`);
         }else{
             this.mainWindow.loadFile('componentes/Electron/prod/index.html')
         }
@@ -147,18 +146,17 @@ class MainApp{
     //Funcion para lanzar el navegador estandar de electron sin proxy
     async launchPuppeteerInElectron(){
         this.browser = await pie.connect(app, puppeteer);
-        console.log("Browser launched");
     }
 
     // Manejar solicitud para abrir el selector de carpetas
     registerIpcHandlers(){
         ipcMain.handle('open-window', (event, windowType, options = {}) => {
-            console.log(`Solicitando abrir ventana: ${windowType}`);
+            logger.debug(`Solicitando abrir ventana: ${windowType}`);
             
             switch (windowType) {
                 case 'main':
                     this.mainWindow = this.windowManager.createMainWindow();
-                    console.log("Main window created", this.mainWindow);
+                    logger.debug("Main window created", this.mainWindow);
                     break;
                     // return 1;
                 case 'search':
@@ -177,7 +175,7 @@ class MainApp{
                     this.logToRenderer('Creando ventana de settings')
                     break;
                 default:
-                    console.error(`Tipo de ventana desconocido: ${windowType}`);
+                    logger.error(`Tipo de ventana desconocido: ${windowType}`);
                     return null;
             }
         });
@@ -259,7 +257,7 @@ class MainApp{
                 return true;
 
             }catch(error){
-                console.error('Error al completar la informacion del excel completInfoExcel:', error);
+                logger.error(`Error al completar la informacion del excel completInfoExcel:  ${error}`);
                 return null;
             }
         });
@@ -281,7 +279,7 @@ class MainApp{
                 this.logToRenderer(`Ladrillos obtenidos`)
                 return true;
             }catch(error){
-                console.error('Error al completar la informacion del excel processFPMG:', error);
+                logger.error(`Error al completar la informacion del excel processFPMG: ${error}`);
                 return null;
             }
         });
@@ -302,7 +300,7 @@ class MainApp{
                 }
                 return true;
             }catch(error){
-                console.error('Error al completar la informacion del excel:', error);
+                logger.error(`Error al completar la informacion del excel: ${error}`);
                 return null;
             }
         });
@@ -316,7 +314,7 @@ class MainApp{
                 return true;
 
             }catch(error){
-                console.error('Error al completar la informacion del excel:', error);
+                logger.error(`Error al completar la informacion del excel: ${error}`);
                 return null;
             }
         });
@@ -328,7 +326,7 @@ class MainApp{
                 const result = await test.mainFunction();
                 return { ok: true, result: result ?? null };
             }catch(error){
-                console.error('Error al obtener resultados:', error);
+                logger.error(`Error al obtener resultados: ${error}`);
                 this.logToRenderer(`Error en test ${args?.[0]}: ${error.message}`);
                 return { ok: false, error: error.message };
             }
@@ -371,7 +369,7 @@ class MainApp{
         ipcMain.handle('process-file', async (event, filePath) => {
             try {
                 // Aquí puedes procesar el archivo seleccionado
-                console.log('Archivo seleccionado:', filePath);
+                logger.debug(`Archivo seleccionado: ${filePath}`);
                 const caso = crearCasoPrueba();
                 caso.origen = LIQUIDACIONES;
                 caso.causa = null;
@@ -381,14 +379,12 @@ class MainApp{
                 pdfProcess.obtainDataRematesPdf(result, caso);
                 const newExcel = true;  
                 if (newExcel) {
-                    console.log("Creando excel con los datos del caso de prueba\n------------------------");
                     const downloadPath = path.join(os.homedir(), "Documents", "infoRemates");
                     const excel = new createExcel(downloadPath, null, null, false, "one");
                     await excel.writeData(caso, `PDF-${caso.causa}`);
                 }
-                console.log("Caso procesado: ", caso.toObject());
             } catch (error) {
-                console.error('Error al procesar el archivo:', error);
+                logger.error(`Error al procesar el archivo: ${error}`);
             }
         });
 
@@ -411,28 +407,27 @@ class MainApp{
                 caso.origen = PJUD;
                 caso.fechaRemate = new Date();
                 caso.link = "Lgr";
-                console.log("Buscando caso: ",caso.toObject()); 
-                console.time("casoUnico");
-                
+                const inicioCasoUnico = Date.now();
+
                 const result = await consultaCausa(caso);
                 // const result = true
-                console.timeEnd("casoUnico");
+                logger.debug(`Caso unico procesado en ${Date.now() - inicioCasoUnico} ms`);
                 
-                console.log("Resultados del caso de prueba en pjud: ", caso.toObject());
-                console.log("Termino a las :", new Date().toString());
+                logger.debug(`Resultados del caso de prueba en pjud:  ${caso.toObject()}`);
+                logger.info(`Termino a las : ${new Date().toString()}`);
                 if(result){
                     // Escribe los casos en excel.
                     const downloadPath = path.join(os.homedir(), "Documents", "infoRemates");
                     const createOneExcelFile = new createExcel(downloadPath,null,null,false,"one");
                     filePath = await createOneExcelFile.writeData(caso);
-                    console.log("Caso guardado en: ", filePath);
+                    logger.debug(`Caso guardado en:  ${filePath}`);
                     return filePath;
                 }else{
-                    console.log("No se logro procesar el caso");
+                    logger.warn("No se logro procesar el caso");
                     return false;
                 }
             }catch(error){
-                console.error('Error al buscar el caso:', error.message);
+                logger.error(`Error al buscar el caso: ${error.message}`);
                 return null;
             }
         })
@@ -444,7 +439,7 @@ class MainApp{
         });
 
         ipcMain.handle('countLadrillos', async (event, filePath) => {
-            console.log(`Count Ladrillos en el main archivo recibido ${filePath}`);
+            logger.debug(`Count Ladrillos en el main archivo recibido ${filePath}`);
                 const data = await SpreadSheetManager.processData();
                 // const data = true;
                 if(data){
@@ -462,7 +457,7 @@ class MainApp{
 
     cleanupBeforeExit(isCrash = false) {
         try{
-            console.log('Limpieza antes de salir...');
+           logger.debug('Limpieza antes de salir...');
             if (this.browser) {
                 this.browser.close();
                 this.browser = null;
@@ -480,7 +475,7 @@ class MainApp{
             }
 
         }catch(error){
-            console.error('Error al limpiar antes de salir:', error);
+            logger.error('Error al limpiar antes de salir:', error);
         }
     }
 }

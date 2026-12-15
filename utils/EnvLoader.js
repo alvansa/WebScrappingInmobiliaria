@@ -1,6 +1,7 @@
 const path = require('path');
 const fs = require('fs');
 const dotenv = require('dotenv');
+const {logger} = require('#utils/logger.js')
 
 class EnvLoader {
   static isDevelopment() {
@@ -29,12 +30,12 @@ class EnvLoader {
     
     for (const envPath of possiblePaths) {
       if (fs.existsSync(envPath)) {
-        console.log('📁 .env encontrado en:', envPath);
+        logger.debug('📁 .env encontrado en:', envPath);
         return envPath;
       }
     }
     
-    console.warn('⚠️  No se encontró .env, usando variables de sistema');
+    logger.warn('⚠️  No se encontró .env, usando variables de sistema');
     return null;
   }
 
@@ -51,7 +52,6 @@ class EnvLoader {
         }
       }
       
-      // console.log('✅ Variables .env cargadas:', Object.keys(envConfig));
       return true;
     }
     

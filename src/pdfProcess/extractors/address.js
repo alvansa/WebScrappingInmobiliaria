@@ -10,7 +10,6 @@ const DIRECCION_GENERICA_REGEX = /direccion\s*:\s*([\s\S]*?)\s*destino\s+del\s+b
 
 function processAddress(text, type) {
     const direccion = obtainDireccion(text);
-    // console.log(direccion)
     if(!direccion) return null;
 
     if (type == PROPIEDAD) {

@@ -4,6 +4,7 @@ const os = require("os");
 
 const {delay} = require('#utils/delay.js');
 const Caso  = require('#models/caso/caso.js');
+const {logger} = require('#utils/logger.js')
 
 const EXITO = 1;
 const ERROR = 0;
@@ -52,7 +53,7 @@ class BoletinConcursal {
                 tienePaginaSiguiente = await this.manejarPaginaSiguiente(firstRowContent);
             }
         } catch (error) {
-            console.error("Error al obtener los datos:", error);
+            logger.error("Error al obtener los datos:", error);
         }
     };
     async getPrimeraLinea() {
@@ -79,9 +80,9 @@ class BoletinConcursal {
                         attempts++;
                         success = await this.procesarFila(row, fechaInicio, fechaFin, downloadPath, downloadedFiles, casos, fechaHoy);
                     } catch (error) {
-                        console.error(`Error processing row on attempt ${attempts}: ${error.message}`);
+                        logger.error(`Error processing row on attempt ${attempts}: ${error.message}`);
                         if (attempts >= maxRetries) {
-                            console.warn(`Max retries reached for a row. Skipping it.`);
+                            logger.warn(`Max retries reached for a row. Skipping it.`);
                         }
                     }
 
@@ -99,7 +100,7 @@ class BoletinConcursal {
                 }
             }
         } catch (error) {
-            console.error(`General error processing the table: ${error.message}`);
+            logger.error(`General error processing the table: ${error.message}`);
         }
 
         return stopFlag;
@@ -140,7 +141,7 @@ class BoletinConcursal {
 
     async manejarPaginaSiguiente(firstRowContent) {
         // Busca si existe un botón de 'Siguiente'
-        console.log("Buscando si existe siguiente.");
+        logger.debug("Buscando si existe siguiente.");
         const nextButton = await this.page.$('#tblRematesInmuebles_next');
         if (nextButton) {
             await nextButton.click();
@@ -162,7 +163,6 @@ class BoletinConcursal {
 
             return true; // Continue to the next page
         } else {
-            console.log("No hay más páginas.");
             return false; // No next page, stop
         }
     }

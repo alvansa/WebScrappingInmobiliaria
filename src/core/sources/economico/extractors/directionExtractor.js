@@ -183,7 +183,6 @@ function adaptDirectionToExcel(direction){
     }
     finalDirection = shorteningDirection(finalDirection);
 
-    // console.log(`-------------------------Direccion que va a cambiar string por num\n-----------------\n${finalDirection}\n--------------------`)
     finalDirection = changeWordsToNumbers(finalDirection);
 
     //Normalizar numero de piso (septimo piso -> P7)
@@ -238,7 +237,6 @@ function changeWordsToNumbers(phrase,isDevLog = false) {
 
     const spacedPhrase = phrase.split(' ');
     for (let i = 0; i < spacedPhrase.length; i++) {
-        // console.log(`Buscando palabra clave en: ${spacedPhrase[i]} es un numero ${isNumberKeyWord(spacedPhrase[i])}`)
         if (!isNumberKeyWord(spacedPhrase[i])) {
             continue;
         }
@@ -246,7 +244,6 @@ function changeWordsToNumbers(phrase,isDevLog = false) {
         for (let j = i + 1; j < spacedPhrase.length; j++) {
             const isLiteralNumber = isaNumber(spacedPhrase[j]);
             if(isLiteralNumber){
-                // console.log(`Se rompe con ${spacedPhrase[j]}`)
                 break;
             }
             if(isNumberKeyWord(spacedPhrase[j])){

@@ -18,6 +18,8 @@ const fs = require('fs');
 const repoRoot = path.resolve(__dirname, '..');
 process.chdir(repoRoot);
 
+const {logger} = require('#utils/logger.js')
+
 const files = execSync('git ls-files', { maxBuffer: 1024 * 1024 * 20 })
   .toString()
   .split('\n')
@@ -99,8 +101,8 @@ if (mismatches.length === 0) {
   process.exit(0);
 }
 
-console.error(`✘ Se encontraron ${mismatches.length} mismatch(es) de mayúsculas/minúsculas:\n`);
+logger.error(`✘ Se encontraron ${mismatches.length} mismatch(es) de mayúsculas/minúsculas:\n`);
 for (const mm of mismatches) {
-  console.error(`${mm.file}\n  require('${mm.spec}')\n  -> intenta: ${mm.attempted}\n  -> real:    ${mm.actual}\n`);
+  logger.error(`${mm.file}\n  require('${mm.spec}')\n  -> intenta: ${mm.attempted}\n  -> real:    ${mm.actual}\n`);
 }
 process.exit(1);

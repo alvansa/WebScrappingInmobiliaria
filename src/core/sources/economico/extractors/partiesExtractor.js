@@ -27,7 +27,6 @@ function extractParties(data) {
         return partesNombreBanco;
     }
     const regexPartes = /(?:caratulado?a?s?|expediente|antecedentes?|autos|causa),?\s*[:]?(?:(?:Rol\s)?N?º?\s*C\s*-?\s*(\d{1,5}|\d{1,3}\.\d{1,3})\s*-\s*(\d{1,5}|\d{1,3}\.\d{1,3}),?)?(\s*[.,a-zA-ZáéíóúñÑ-]+){1,12}\s*(con\s+|\/|-)(\s*[a-zA-ZáéíóúñÑ/.]+){1,4}/ig;
-    // const regexPartes = /(?:caratulado?a?s?|expediente|antecedentes?)\s*[:]?(?:(?:Rol\s)?\s*C\s*-\s*\d{1,5}\s*-\s*\d{1,5},?)?(\s*[,a-zA-ZáéíóúñÑ-]+){1,10}\s*(S\.A\.G\.R\.|S\.A\.G\.R\.|S\.A\.?\/?|con|\/|-)(\s*[a-zA-ZáéíóúñÑ\/\.]+){1,4}/i;
     let partes = dataNormalized.match(regexPartes);
     if (partes != null) {
         if (partes.length > 1) {
@@ -47,7 +46,6 @@ function extractParties(data) {
 
 function buscarPartesNombreBanco(data) {
     const normalizedData = data.toLowerCase();
-    // console.log("Data banco: ",dataNormalized);
     for (let bank of BANCOS) {
         // Revisa si el banco de la lista esta en el texto
         const bankIndex = normalizedData.indexOf(bank);

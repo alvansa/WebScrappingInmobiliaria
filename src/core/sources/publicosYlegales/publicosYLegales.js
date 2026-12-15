@@ -2,6 +2,7 @@ const axios = require('axios');
 const cheerio = require('cheerio');
 const pie = require('puppeteer-in-electron');
 
+const {logger} = require('#utils/logger.js')
 const Caso = require("#models/caso/caso.js");
 
 class PublicosYLegales{
@@ -17,16 +18,8 @@ class PublicosYLegales{
     }
 
     async scrapePage(){
-        // this.browser = await puppeteer.launch({headless: false});
-        // this.page = await this.browser.newPage();
-        // await this.testSearchAuction();
-        // return [];
         await this.searchAuctions();
-        console.log(this.casos);
-        console.log(this.casos.length);
-        // for(let caso of this.casos){
-        //     await this.getDataAuction(caso);
-        // } 
+        logger.debug(`Largo de los casos: ${this.casos.length} Casos: ${this.casos}`);
         return this.casos;
     }
     async getDataAuction(caso){
@@ -37,7 +30,7 @@ class PublicosYLegales{
         });
         const normalizedDescription = this.normalizeDescriptionFromWeb(description);
         caso.darTexto(normalizedDescription);
-        console.log(normalizedDescription);
+        logger.debug(`${normalizedDescription}`);
     }
 
     obtainDescription(){
@@ -57,7 +50,6 @@ class PublicosYLegales{
         let currentDate = this.startDate;
         while(currentDate <= this.endDate){
             await this.obtainLinks(currentDate);
-            console.log("--------------------------");
             currentDate.setDate(currentDate.getDate() + 1);
         }
     }
@@ -100,7 +92,7 @@ class PublicosYLegales{
             const link = div.find("a").attr("href");
             const caso = new Caso(this.queryDate,this.formatStringToDate(fecha),link);
             this.casos.push(caso);
-            console.log(link);
+            logger.debug(`${link}`);
         })
     }
 

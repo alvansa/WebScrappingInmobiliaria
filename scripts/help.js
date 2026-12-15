@@ -7,10 +7,13 @@ const commands = {
     'empty': 'Inicia la app en modo vacío'
   },
   '⚙️ Desarrollo y mantenimiento': {
-    'rebuild': 'Reconstruye módulos nativos (better-sqlite3)',
-    'postinstall': 'Se ejecuta automáticamente después de npm install'
+    'postinstall': 'Reconstruye módulos nativos (electron-rebuild); corre solo tras npm install',
+    'lint': 'Revisa el código con ESLint',
+    'check:case': 'Detecta requires cuyas mayúsculas no coinciden con el archivo real',
+    'commandsinfo': 'Muestra esta lista de scripts'
   },
   '📦 Empaquetado (Electron Builder)': {
+    'prepare:browsers': 'Descarga el navegador de Playwright que viaja dentro del instalador',
     'make': 'Empaqueta para la plataforma actual',
     'makeMac': 'Empaqueta solo para macOS',
     'makeWindows': 'Empaqueta solo para Windows (x64)',
@@ -19,7 +22,8 @@ const commands = {
   '🧪 Pruebas': {
     'test': 'Ejecuta todas las pruebas (Jest)',
     'test:unit': 'Ejecuta solo pruebas unitarias',
-    'test:functional': 'Ejecuta solo pruebas funcionales'
+    'test:functional': 'Ejecuta solo pruebas funcionales',
+    'test:ci': 'Ejecuta las pruebas con cobertura, como en CI'
   }
 };
 

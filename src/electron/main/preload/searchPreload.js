@@ -1,32 +1,33 @@
 const {contextBridge, ipcRenderer} = require('electron');
+const {logger} = require('#utils/logger.js')
 
 contextBridge.exposeInMainWorld('searchAPI', {
   // Funcion del proceso principal que obtiene los remates publicas en las fuentes seleccionadas
   // entre las fechas seleccionadas.
     startProcess: async (startDate, endDate, saveFile, checkedBoxes) => {
-        console.log(`Start Date: ${startDate}, End Date: ${endDate}`);
+        logger.info(`Start Date: ${startDate}, End Date: ${endDate}`);
         try {
             if (!startDate && !endDate) {
-                console.log("No se ingresaron fechas");
+                logger.warn("No se ingresaron fechas");
                 return 0
             } else if (!startDate) {
-                console.log("No se ingreso la fecha de inicio");
+                logger.warn("No se ingreso la fecha de inicio");
                 return 1;
             } else if (!endDate) {
-                console.log("No se ingreso la fecha de fin");
+                logger.warn("No se ingreso la fecha de fin");
                 return 2;
             } else if (startDate > endDate) {
-                console.log("La fecha de inicio es mayor a la fecha de fin");
+                logger.warn("La fecha de inicio es mayor a la fecha de fin");
                 return 3;
             } else if (allValuesAllFalse(checkedBoxes)) {
-                console.log("No se selecciono ninguna opcion");
+                logger.warn("No se selecciono ninguna opcion");
                 return 4;
             } else {
                 const filePath = ipcRenderer.invoke('start-proccess', startDate, endDate, saveFile, checkedBoxes)
                 return filePath;
             }
         } catch (error) {
-            console.error('Error al obtener resultados en el index.js:', error.message);
+            logger.error(`Error al obtener resultados en el index.js: ${error.message}`);
             return null;
         }
     },
@@ -38,7 +39,6 @@ contextBridge.exposeInMainWorld('searchAPI', {
 
 
 function allValuesAllFalse(checkboxes) {
-    console.log(`Checkboxes recibidos en allValuesAllFalse: ${JSON.stringify(checkboxes, null, 2)}`);
     if(!checkboxes || checkboxes.length === 0) {
         return true
     }

@@ -1,6 +1,5 @@
 
 function extractPercent(data) {
-    // console.log("Data en getPorcentaje: ", data);
     const foundPercent = obtainPercent(data);
     if(foundPercent){
         const percent = getPercentNumber(foundPercent)

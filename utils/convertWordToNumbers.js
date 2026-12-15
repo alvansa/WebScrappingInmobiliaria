@@ -85,7 +85,6 @@ function convertWordToNumbers(stringNumber) {
     .replace(/\s+/g, ' ')
     .replace(/,/g,'')
     .trim();
-    // console.log(`---------------\n${normalized}\n------------------`)
 
   // Verificar primero números especiales (0-29)
   for (const [word, value] of Object.entries(numberMap.specialTens)) {
@@ -127,7 +126,6 @@ function convertWordToNumbers(stringNumber) {
     // Creo que este if es inutil y nunca deberia entrar, aun asi quiero revisarlo antes de borrarlo, y menos un viernes.
     // 4. Procesar "y" en decenas (ej. "cuarenta y dos")
     if (part === 'y' && i > 0 && i < parts.length - 1) {
-      console.log("aqui no deberia entrar nunca")
       const prev = parts[i-1];
       const next = parts[i+1];
       
@@ -154,7 +152,6 @@ function convertWordToNumbers(stringNumber) {
     // 7. Procesar millones (si los tuvieras)
     if (part === 'millones' || part === 'millon') {
       total += (currentValue || 1) * 1000000;
-      // console.log("aqui deberia entrar y el total es: ", total)
       currentValue = 0;
       continue;
     }

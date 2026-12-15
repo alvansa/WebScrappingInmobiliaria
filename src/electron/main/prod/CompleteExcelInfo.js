@@ -47,9 +47,8 @@ class CompleteExcelInfo{
         const startTime = new Date();
         // Obtain de auctions
         lastRow = this.getCausasFromExcel(ws,lastRow);
-        console.log(`Ultima fila obtenida desde Excel: ${lastRow}`);
 
-        console.log(`Casos a buscar: ${this.casos.length}`);
+        logger.info(`Casos a buscar: ${this.casos.length}`);
         if(this.casos.length == 0){
             return true;
         }
@@ -59,8 +58,6 @@ class CompleteExcelInfo{
 
         // Write the new data
         await this.writeData(ws);
-        console.log('------------------------------------------------------');
-        // console.log(this.casos.map(obj => obj.toObject()));
 
         CompleteExcelInfo.saveNewExcel(wb,ws,lastRow,this.filePath);
 
@@ -95,9 +92,7 @@ class CompleteExcelInfo{
                 partes = celdaPartes.v;
             }
             if(fechaRem){
-                console.log(`Fila ${lastRow} - Fecha Remate: ${JSON.stringify(fechaRem,null,2)} `);
                 fechaRem = stringToDate(fechaRem.w);
-                console.log(`\tFila ${lastRow} - Fecha Remate FINAL: ${fechaRem}`);
             }else{
                 fechaRem = null;
             }
@@ -115,13 +110,11 @@ class CompleteExcelInfo{
                     origen = LIQUIDACIONES;
                 }
             }
-            // console.log(`cont = ${lastRow - 5} Fecha Remate: ${fechaRem} y fecha Desc: ${fechaDesc} `);
             const casoExcel = new CasoBuilder(new Date(fechaDesc),link, origen)
                 .conExcel(causa,juzgado,partes)
                 .conFechaRemate(fechaRem)
                 .construir();
 
-            // console.log(causa);
             if(!casoExcel.partes){
                 this.casos.push(casoExcel)
             }
@@ -137,7 +130,7 @@ class CompleteExcelInfo{
             await gestorRemates.getInfoFromAuctions();
             return true;
         }catch(error){
-            console.error('Error al obtener nueva información:', error);
+            logger.error(`Error al obtener nueva información: ${error}`);
             return false;
         }
     }
@@ -151,8 +144,6 @@ class CompleteExcelInfo{
                 const celda = ws[`${config.CAUSA}${lastRow}`];
                 const causaExcel = celda.v;
                 if(actualCausa == causaExcel){
-                    // console.log(`Actualizando caso: ${actualCausa} en la fila ${lastRow}`);
-                    // insertarCasoIntoWorksheet(caso,ws,lastRow)
                     await excelRowWriter.writeRow(ws, lastRow, caso);
                 }
                 lastRow++;
@@ -169,23 +160,21 @@ class CompleteExcelInfo{
         const wsNew = wbNew.Sheets[wbNew.SheetNames[0]];
 
         let lastRowNew = this.obtainLastRow(wsNew);
-        console.log(`Last Row New: ${lastRowNew}`);
         const findedCausas = this.findRepeatedAuctions(wsBase, wsNew);
 
-        console.log(`Causas a buscar: ${findedCausas.length}`);
-        console.table(findedCausas.map(causa => ({
-            causa: causa.causa,
-            Rol : causa.rol,
-            baseLine: causa.baseLine,
-            newLine: causa.newLine
-        })));
+        logger.debug(`Causas a buscar: ${findedCausas.length}`);
+        // console.table(findedCausas.map(causa => ({
+        //     causa: causa.causa,
+        //     Rol : causa.rol,
+        //     baseLine: causa.baseLine,
+        //     newLine: causa.newLine
+        // })));
         lastRowNew = lastRowNew + 5;
         findedCausas.forEach(causa => {
             const newCausaCell = wsNew[`${config.CAUSA}${lastRowNew}`];
             if(newCausaCell){
                 newCausaCell.v = causa.causa;
             }else{
-                // console.log('Copiando linea ',lastRowNew)
                 this.copyRowFromBaseToNew(wsBase, wsNew, causa.baseLine, causa.newLine);
             }   
             lastRowNew++;
@@ -213,7 +202,6 @@ class CompleteExcelInfo{
     static findRepeatedAuctions(wsBase, wsNew) {
         const findedCausas = [];
         const lastRowBase = this.obtainLastRow(wsBase);
-        console.log(`Last Row Base: ${lastRowBase}`);
         let lastRowNew = 6;
 
         while(wsNew[`${config.FECHA_REM}${lastRowNew}`]){
@@ -268,13 +256,13 @@ class CompleteExcelInfo{
         let causa = causaCell ? causaCell.v.toUpperCase().replace(/\s*/g, '') : null;
         if(!causa){
             isValid = false;
-            console.log(`No se encontró la causa en la fila ${rowNum}`);
+            logger.debug(`No se encontró la causa en la fila ${rowNum}`);
             return {causa, juzgado, comuna, rol, isValid};
         }   
         const causaMatch = causa.match(/C-\d+-\d+/);
         if(!causaMatch){
             isValid = false;
-            console.log(`Causa inválida en la fila ${rowNum}: ${causa}`);
+            logger.debug(`Causa inválida en la fila ${rowNum}: ${causa}`);
             return {causa, juzgado, comuna, rol, isValid};
         }
         causa = causaMatch[0]; 
@@ -284,7 +272,6 @@ class CompleteExcelInfo{
 
         juzgado = wsNew[`${config.TRIBUNAL}${rowNum}`];
         if (!juzgado || typeof juzgado.v != 'string') {
-            console.log(`No se encontró el juzgado en la fila ${rowNum}`);
             isValid = false;
             return {causa, juzgado, comuna, rol, isValid}
         }
@@ -311,7 +298,6 @@ class CompleteExcelInfo{
         if (newCase == causaBase) {
             const matchedJuzgado = matchJuzgado(baseCourt, newCourt);
             if (matchedJuzgado) {
-                // console.log(`Causa repetida: ${newCase} fila base: ${actualRowBase} fila nueva: ${lastRowNew}`);
                 findedCausas.push({ causa: newCase, rol: null,  baseLine: actualRowBase, newLine: lastRowNew });
                 return true;
             }
@@ -328,7 +314,6 @@ class CompleteExcelInfo{
         newComuna = newComuna.toLowerCase();
 
         if(newComuna == baseComuna){
-            console.log(newRol, baseRol,lastRowNew)
             if(matchRol(newRol, baseRol)){
                 findedCausas.push({ causa: causa, rol: newRol, baseLine: actualRowBase, newLine: lastRowNew });
                 return true;
@@ -364,7 +349,6 @@ class CompleteExcelInfo{
     }
 
     static modifyColumnMartillero(wsNew, newRow, wsBase, baseRow){
-        // console.log("Escribiendo fila ", newRow)
         let text = '';
         const fechaRemCell = wsBase[`${config.FECHA_REM}${baseRow}`];
         const actualValueMartilleroCell = wsNew[`${config.MARTILLERO}${newRow}`];

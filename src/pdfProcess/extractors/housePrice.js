@@ -1,7 +1,6 @@
 const  convertWordToNumbers  = require('#utils/convertWordToNumbers.js');
 
 function processHousePrice(text) {
-    // console.log(text)
     if (!text.includes("inscripci")) {
         // Solo se obtiene el monto de compra de la inscripcion
         return null;
@@ -72,7 +71,6 @@ function processMonto(monto) {
             } else {
                 decimalPart *= 1 / 10 ** Math.ceil(Math.log10(decimalPart))
             }
-            // console.log("intPart: ", intPart, "decimalPart: ", decimalPart);
             total = intPart + decimalPart;
             return {
                 monto: total,
@@ -114,14 +112,6 @@ function processMonto(monto) {
 }
 
 function searchByPorCompra(text) {
-    //   const startIndexRegex = /por\s*compra\s*a\s*/i;
-    //   const startMatch = startIndexRegex.exec(text);
-    //   if(!startMatch){
-    //     return null;  
-    //   }
-    //   const startIndex = startMatch.index
-    //   const newText = text.substring(startIndex);
-    //   console.log(newText)
     const indexPrice = /por\s*el\s*precio\s*de/i;
     const priceMatch = indexPrice.exec(text);
     if (!priceMatch) {
@@ -143,7 +133,6 @@ function searchByCompraVenta(text) {
         return null;
     }
     let newText = text.substring(startMatch.index);
-    // console.log(`---------------\n${newText}\n--------------------`)
 
     let endFomentoRegex = /fomento/i;
     let endMatch = endFomentoRegex.exec(newText);

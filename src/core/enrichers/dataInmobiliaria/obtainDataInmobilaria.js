@@ -3,11 +3,6 @@ const comunas = require("./comunas");
 const { normalizeText } = require("#utils/textNormalizers.js");
 const logger = require("#utils/logger.js");
 const { ProxyAgent } = require("undici");
-// const { delay } = require("#utils/delay.js");
-
-// const DEFAULT_UA =
-//     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 " +
-//     "(KHTML, like Gecko) Chrome/151.0.0.0 Safari/537.36";
 
 class dataInmobiliaria {
     /*
@@ -97,7 +92,7 @@ class dataInmobiliaria {
                 return dataBase.data;
             }
         } catch (error) {
-            console.error(`Error al obtener metros para rol ${manzana}${predio}: ${error.message}`);
+            logger.error(`Error al obtener metros para rol ${manzana}${predio}: ${error.message}`);
             return null;
         }
     }

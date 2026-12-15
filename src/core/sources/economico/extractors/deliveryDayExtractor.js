@@ -1,5 +1,6 @@
 const { formatDiaEntrega } = require('./diaEntregaFormat');
 const { normalizeAviso } = require('./normalizeAviso');
+const {logger} = require('#utils/logger.js')
 
 // ---------------------------------------------------------------------------
 // Extractor general del plazo de entrega del vale vista.
@@ -102,10 +103,9 @@ const completo = (re) => ({ re, completo: true });
 const completoContexto = (re) => ({ re: conContexto(re), completo: true });
 
 // Plazo tal como viene escrito en el aviso (sin abreviar).
-function extractDeliveryDayRaw(data, isDebug = false) {
+function extractDeliveryDayRaw(data) {
     data = normalizeAviso(data);
     if (!data) return null;
-    // console.log("Data: ",data);
     const regexDiaEntrega = [
         /vale\s*vista.{1,200}el\s*(d[ií]a\s*\w{1,}\s*\d{1,2}\s*de\s\w{1,}\s*de\s*\d{4},?\s*entre\s*las\s*\d{1,2}:\d{1,2}\s*y\s*las\s*\d{1,2}:\d{1,2}\s*horas)/i,
         // vale vista el dia [numero] de [mes] , entre las [hora] y [hora] horas
@@ -147,10 +147,8 @@ function extractDeliveryDayRaw(data, isDebug = false) {
         const diaEntrega = typeof regex === 'function' ? regex(data) : data.match(regex);
         if (diaEntrega) {
             const resultado = (esCompleto ? diaEntrega[0] : diaEntrega[1])?.trim().replace(/[.,;]+$/, '');
-            if (isDebug) {
-                console.log("Econtrado con regex: ", regex, " y resultado: ", diaEntrega);
-                console.log("Dia encontrado: ", resultado);
-            }
+            logger.debug("Econtrado con regex: ", regex, " y resultado: ", diaEntrega);
+            logger.debug("Dia encontrado: ", resultado);
             if (resultado) return resultado;
         }
     }
@@ -158,8 +156,8 @@ function extractDeliveryDayRaw(data, isDebug = false) {
 }
 
 // Plazo en formato corto para el Excel ("14hrs dia anterior", "3 dias antes", "Jueves anterior"...).
-function extractDeliveryDay(data, isDebug = false) {
-    return formatDiaEntrega(extractDeliveryDayRaw(data, isDebug));
+function extractDeliveryDay(data) {
+    return formatDiaEntrega(extractDeliveryDayRaw(data));
 }
 
 module.exports = {extractDeliveryDay, extractDeliveryDayRaw}

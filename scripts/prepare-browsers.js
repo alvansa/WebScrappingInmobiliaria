@@ -19,6 +19,7 @@ const { spawnSync } = require('child_process');
 
 const BROWSER = 'chromium-headless-shell'; // el que usa PlaywrightManager con headless: true
 const OUTPUT_DIR = path.resolve(__dirname, '..', 'build', 'browsers');
+const {logger} = require('#utils/logger.js')
 
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
@@ -32,15 +33,15 @@ if (!dryRun) fs.rmSync(OUTPUT_DIR, { recursive: true, force: true });
 
 const cli = path.join(path.dirname(require.resolve('playwright-core/package.json')), 'cli.js');
 const cliArgs = [cli, 'install', ...(dryRun ? ['--dry-run'] : []), BROWSER];
-console.log(`Preparando ${BROWSER} (${platform || 'plataforma del equipo'}) en ${OUTPUT_DIR}`);
+logger.debug(`Preparando ${BROWSER} (${platform || 'plataforma del equipo'}) en ${OUTPUT_DIR}`);
 
 const result = spawnSync(process.execPath, cliArgs, { env, stdio: 'inherit' });
 if (result.status !== 0) {
-    console.error('✘ No se pudo preparar el navegador: el instalador saldría sin él.');
+    logger.error('✘ No se pudo preparar el navegador: el instalador saldría sin él.');
     process.exit(result.status ?? 1);
 }
 
 if (!dryRun && !fs.readdirSync(OUTPUT_DIR).some((name) => name.startsWith('chromium_headless_shell-'))) {
-    console.error(`✘ No se encontró chromium_headless_shell-* en ${OUTPUT_DIR}.`);
+    logger.error(`✘ No se encontró chromium_headless_shell-* en ${OUTPUT_DIR}.`);
     process.exit(1);
 }

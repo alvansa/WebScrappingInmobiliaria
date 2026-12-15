@@ -29,7 +29,7 @@ flowchart LR
     subgraph Fuentes
         PJUD
         Emol[Emol / Economicos]
-        Liquidaciones (boletineconcursal.cl)
+        Liquidaciones(boletineconcursal)
     end
     subgraph Enriquecimiento
         Sheets[Planilla de seguimiento]

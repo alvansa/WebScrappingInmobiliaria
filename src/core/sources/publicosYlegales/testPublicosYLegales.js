@@ -1,3 +1,5 @@
+const {logger} = require('#utils/logger.js')
+
 const PublicosYLegales = require("./publicosYLegales");
 const DataPublicosYLegales = require("./DataPublicosYLegales");
 
@@ -16,7 +18,7 @@ async function test(){
         data.proccessAuction();
     }
     const casosObj = casos.map(caso => caso.toObject());
-    console.log(casosObj);
+    logger.info(casosObj);
 }
 
 async function obtainHTML(link,number){
@@ -29,7 +31,7 @@ async function obtainHTML(link,number){
 }
 
 function use(){
-    console.log("Uso: node testPublicoYLegales.js -l link numero para guardar un html a partir de un link con un numero especifico o node testPublicosYLgegas.js -t para probar de manera general el funcionamineto");
+    logger.info("Uso: node testPublicoYLegales.js -l link numero para guardar un html a partir de un link con un numero especifico o node testPublicosYLgegas.js -t para probar de manera general el funcionamineto");
 }
 
 async function main(){
@@ -42,7 +44,7 @@ async function main(){
     }else if(args[0] === "-l"){
         const link = args[1];
         const number = args[2];
-        console.log(link,number);
+        logger.debug(`${link},${number}`);
         await obtainHTML(link,number);
     }
 }

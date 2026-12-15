@@ -1,3 +1,4 @@
+const {logger} = require('#utils/logger.js')
 const { BrowserWindow } = require('electron');
 const path = require('path');
 
@@ -17,7 +18,7 @@ class WindowManager {
             const existing = this.windows.get('main');
             existing.focus();
         }
-        console.log('Path del preload: ',path.join(__dirname,'../prod/preload.js'));
+        logger.debug(`Path del preload: ${path.join(__dirname,'../prod/preload.js')}`);
 
         const mainWindow = new BrowserWindow({
             width: 800,
@@ -55,7 +56,6 @@ class WindowManager {
         if (this.windows.has('search')) {
             const existing = this.windows.get('search');
             existing.focus();
-            console.log('Ya existe la ventana de búsqueda');
             return;
         }
 

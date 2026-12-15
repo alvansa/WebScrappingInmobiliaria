@@ -293,29 +293,6 @@ class ProcesarBoletin {
 
     }
 
-    // static async pdfToTextPdfParse(filePath){
-    //     const originalConsoleLog = console.log;
-    //     try {
-    //         logger.debug("leyendo con simple pdf-parse");
-
-    //         const dataBuffer = fs.readFileSync(filePath);
-    //         console.log = (...args) => {
-    //             if (typeof args[0] === 'string' && args[0].startsWith('Warning:')) {
-    //                 return;
-    //             }
-    //             originalConsoleLog(...args);
-    //         };
-    //             const data = await pdf(dataBuffer);
-    //             return data.text;
-    //     } catch (error) {
-    //         logger.error(`Error al procesar PDF: ${error.message}`);
-    //         return null;
-    //     }finally{
-    //         console.log = originalConsoleLog;
-    //     }
-
-    // }
-
     static async pdfToTextPdfParse(filePath) {
         try {
             logger.debug("leyendo con pdfjs-dist");

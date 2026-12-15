@@ -5,8 +5,6 @@ let tribunalesPorCorte;
 document.getElementById('corteSelect').addEventListener('change', function () {
   const corteSeleccionado = this.value;
   const tribunalSelect = document.getElementById('tribunalSelect');
-  console.log('Corte seleccionado:', corteSeleccionado);
-  console.log('Tribunales:', tribunalesPorCorte[corteSeleccionado]);
 
   // Limpiar y deshabilitar tribunal si no hay corte seleccionada
   if (!corteSeleccionado) {
@@ -44,13 +42,11 @@ document.getElementById('searchCaseBtn').addEventListener('click', async () => {
     return;
   }
 
-  console.log('Buscando causa:', { corte, tribunal, rol, year });
   const dialog = window.AppUI.createWorkingDialog({ text: 'Buscando causa...' }); 
   const btn = document.getElementById('searchCaseBtn');
   btn.disabled = true;
   try{
     const result = await window.searchSingleAPI.searchCase(corte, tribunal, juzgado, rol, year);
-    console.log('Resultado de la búsqueda:', result);
     if (result) {
       alert(`Resultado de la búsqueda guardado en: ${result}`);
     } else {

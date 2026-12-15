@@ -204,16 +204,9 @@ class CapitalRemates{
             .conFormatoEntrega(modoEntrega)
             .conDiaEntrega(diaEntrega)
             .construir();
-            // const caso = 'a'
-        
-
-        // console.log(`Caso : ${caso}`)
         // logger.info(`caso: ${caso}`)
         // logger.info(`Caso construido: ${JSON.stringify(caso.toObject(),null,2)}`);
-        
-
         return caso;
-
     }
 
     static setupAxios() {

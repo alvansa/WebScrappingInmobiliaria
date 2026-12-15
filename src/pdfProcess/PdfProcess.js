@@ -11,9 +11,6 @@ const BODEGA = config.BODEGA;
 class PdfProccess{
 
     static process(caso,text, debug = false, mainWindow){
-        // if(debug){
-        //     console.log("Texto a procesar: \n", text);
-        // }
         if(!this.validate(text,mainWindow,debug)){
             return false
         }
@@ -25,13 +22,6 @@ class PdfProccess{
         this.obtainPropertyInfo(caso,normText);
         this.obtainAuctionInfo(caso,normText);
         this.processLawsuit(caso,normText);
-
-        // console.log(`Probando si existe la ventana principal en PDF PROCESS: ${mainWindow ? 'Sí' : 'No'}`);
-
-        // console.log("El pdf es un: ", extractors.documentType(normText,true));
-        // alert("El pdf es un: "+ extractors.documentType(normText,true));
-        // mainWindow.webContents.send('show-alert',`El pdf es un: ${extractors.documentType(normText,true)}`)
-
 
         return true;
     }
@@ -69,14 +59,9 @@ class PdfProccess{
             caso.direccionEstacionamiento = extractors.address(text,ESTACIONAMIENTO);
         }
         if(!caso.comuna || docType == 'AF'){
-            // console.log('-------------------------------')
-            // console.log(`caso.comuna: ${caso.comuna}, docType: ${docType} condicional : ${!caso.comuna || docType == 'AF'}`);
-            // console.log("Texto donde obtiene la comuna: ",text)
             const comuna = extractors.district(spanishText, text);
             this.logNewInfo('Comuna', comuna);
             caso.comuna = comuna;
-            // console.log(`Comuna obtenida ${comuna} y comuna fijada : ${caso.comuna}`);
-            // console.log('-------------------------------')
         }
 
     }

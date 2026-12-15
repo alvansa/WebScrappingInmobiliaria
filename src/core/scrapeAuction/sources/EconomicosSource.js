@@ -1,6 +1,7 @@
 const Economico = require('#sources/economico/Economico.js')
 const { stringToDate } = require('#utils/cleanStrings.js');
 
+const {logger} = require('#utils/logger.js')
 class EconomicosSource {
     constructor(PuppeteerManager, config,logger,testMode) {
         this.puppeteerManager = PuppeteerManager;
@@ -18,7 +19,7 @@ class EconomicosSource {
             return [];
         }
 
-        console.log(`Fetching data from Economicos with start date: ${startDate} and end date: ${endDate}`);
+        logger.debug(`Fetching data from Economicos with start date: ${startDate} and end date: ${endDate}`);
         this.browser = await this.puppeteerManager.getBrowser();
 
         const fixStartDate = stringToDate(startDate, 'YMD');

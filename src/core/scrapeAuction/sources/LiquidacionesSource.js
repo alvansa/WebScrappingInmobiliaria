@@ -3,6 +3,7 @@ const pie = require('puppeteer-in-electron');
 
 const {stringToDate} = require('#utils/cleanStrings.js');
 const ProcesarBoletin = require('#sources/liquidaciones/procesarBoletin.js')
+const {logger} = require('#utils/logger.js')
 
 class LiquidacionesSource {
     constructor(manager,{mode, logger, isTestMode}) {
@@ -17,7 +18,7 @@ class LiquidacionesSource {
     //TODO: Agregar cuadro de eliminar remates no borrados
     async fetch(startDate, endDate, _options) {
         let casos;
-        console.log(`startDate ${startDate} y endDate ${endDate}`);
+        logger.debug(`startDate ${startDate} y endDate ${endDate}`);
         let startDateLiquidaciones = stringToDate(startDate, 'YMD');
         let endDateLiquidaciones = stringToDate(endDate, 'YMD');
         const fechaHoy = new Date();
@@ -27,7 +28,7 @@ class LiquidacionesSource {
         if(!this.isTestMode){
             startDateLiquidaciones.setMonth(startDateLiquidaciones.getMonth() - 1);
         }
-        console.log(`startDate ${startDateLiquidaciones} y endDate ${endDateLiquidaciones}`);
+        logger.debug(`startDate ${startDateLiquidaciones} y endDate ${endDateLiquidaciones}`);
 
 
         let window = new BrowserWindow({ show: false });

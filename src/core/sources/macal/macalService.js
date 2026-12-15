@@ -120,16 +120,10 @@ class MacalService {
             if (fixedAuctionDate <= cutoffDate || currentPage < 5) {
                 filteredProperties.push(property);
             } else {
-                // console.log(`Se llego a la fecha limite con ${cutoffDate} en ${property}`);
                 shouldStop = true;
                 break;
             }
-
         }
-        // if ( !shouldStop) {
-        //     console.log('Cantidad de propiedades filtradas ', filteredProperties.length)
-        //     shouldStop = true;
-        // }
 
         return { shouldStop, properties: filteredProperties };
     }
@@ -251,13 +245,8 @@ class MacalService {
                 if(mandante){
                     caso.juzgado = mandante.value
                 }
-
-                const estado_ocupacion = property.other_features.find(feat => feat.label.toLowerCase().includes('disponibilidad'));
-                if(estado_ocupacion){
-                    // writeLine(ws, `${config.OCUPACION}`, currentRow, estado_ocupacion.value, 's');
-                    // console.log('OCUPACION: ', estado_ocupacion);
-
-                }
+                //TODO:
+                // const estado_ocupacion = property.other_features.find(feat => feat.label.toLowerCase().includes('disponibilidad'));
             }
             if (property.property_location) {
                 const location = property.property_location;
@@ -311,15 +300,12 @@ class MacalService {
                             const cleanValue = value.replace(/[^\d\s]2/g, '').trim();
                             features[abbr] = cleanValue ? cleanValue + 'm2' : value;
                         }else{
-                            // console.log(`Parsing superficie value without m2: ${value} y label: ${label}`);
                             const numericValue = value.replace(/,/,'.').replace(/[^\d\\.]/g, '');
-                            // console.log(`Parsed superficie numeric value: ${numericValue}`);
                             if (numericValue) features[abbr] = numericValue + 'ha';
                         }
                     } else {
                         // Para otras: solo el número
                         const numericValue = value.replace(/[^\d]/g, '').replace(/,/,'.');
-                        // console.log(`Parsed feature ${abbr}: ${numericValue}`);
                         if (numericValue) features[abbr] = numericValue + abbr;
                     }
                     break;

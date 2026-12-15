@@ -1,3 +1,4 @@
+const {logger} = require('#utils/logger.js')
 const {PreRemates} = require('./obtenerPublicaciones');
 const config  =  require("#config");
 
@@ -8,9 +9,9 @@ async function main(){
         const preRemates = new PreRemates(EMAIL,PASSWORD);
        const casos = await preRemates.getRemates();
         const casosObj = casos.map((caso) => caso.toObject());
-        console.log("Casos: ",casosObj);
+        logger.info(`Casos: ${casosObj}`);
     }catch(error){
-        console.error('Error al obtener resultados:', error);
+        logger.error(`Error al obtener resultados: ${error}`);
     }
 }
 

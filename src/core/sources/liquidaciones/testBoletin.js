@@ -1,11 +1,13 @@
 const {getDatosBoletin} = require('./getBoletinConcursal');
 const {getPdfData} = require('./procesarBoletin');
 
+const {logger} = require('#utils/logger.js')
+
 async function main(){
     const args = process.argv.slice(2);
-    console.log(args);
+    logger.debug(args);
     if(args.length === 0){
-        console.log("No se ingresaron argumentos");
+        logger.info("No se ingresaron argumentos");
         return;
     }
     if(args[0] === "-d"){
@@ -19,20 +21,20 @@ async function main(){
 
 async function obtenerDatos(){
     try{
-        console.log("----------------------------------------------");
+        logger.debug("----------------------------------------------");
         const startDate = new Date('2024/11/19'); // Fecha de inicio
         const endDate = new Date('2024/11/21'); 
         const tiempoInicio = new Date();
         await getDatosBoletin(startDate,endDate);
         const tiempoFin = new Date();
-        console.log("Tiempo de ejecución para ", (tiempoFin-tiempoInicio)/1000, "segundos");
+        logger.debug("Tiempo de ejecución para ", (tiempoFin-tiempoInicio)/1000, "segundos");
     }catch (error) {
-        console.error('Error al obtener resultados en el index.js:', error);
+        logger.error('Error al obtener resultados en el index.js:', error);
     }
 }
 
 function use(){
-    console.log("Uso: node testBoletin.js -d para probar la descarga de datos o node testEconomico.js -p para probar el procesamiento de los datos");
+    logger.info("Uso: node testBoletin.js -d para probar la descarga de datos o node testEconomico.js -p para probar el procesamiento de los datos");
 }
 
 
@@ -47,10 +49,10 @@ async function testDatosProcesados(){
     try{
         casos = await getPdfData(startDate,endDate,fechaHoy) || [];
     }catch(error){
-        console.error('Error al obtener resultados en el boletin:', error);
+        logger.error('Error al obtener resultados en el boletin:', error);
     }
     const casosObj = casos.map(caso => caso.toObject());
-    console.log("Casos: ",casosObj);
+    logger.debug("Casos: ",casosObj);
 }
 
 main()

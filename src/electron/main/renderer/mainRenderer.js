@@ -1,7 +1,6 @@
 
 const checkFPMG = document.getElementById('openLadrillero');
 // const checkFPMG = document.getElementById('checkFPMG');
-console.log('Renderer loaded succefully')
 let countdownInterval = null;
 
 // Manejo de notificaciones de espera con Modal
@@ -19,7 +18,6 @@ window.api.onWaitingNotification((args) => {
     updateCountdown([remaining,actualCase,totalCases]);
     
     if (remaining <= 0) {
-      console.log("Se acabo el tiempo");
       clearInterval(countdownInterval);
       showWaitingModal(false);
     }
@@ -42,7 +40,6 @@ function showWaitingModal(show) {
 }
 
 document.getElementById('openSearchWindow').addEventListener('click', () => {
-  console.log('presionado send en el renderer de search')
   window.api.openWindow('search'); 
 });
 
@@ -68,11 +65,6 @@ function showWaitingProcessLadrillo(show){
   modal.style.display = show ? 'flex' : 'none';
 }
 
-window.api.onMessage((msg)=>{
-  console.log(msg)
-})
-
-
 checkFPMG.addEventListener('click', async () => {
   updateModal({ type: 'progress', percentage: 0, message: 'Iniciando proceso...' });
   try {
@@ -82,7 +74,6 @@ checkFPMG.addEventListener('click', async () => {
       showWaitingProcessLadrillo(true);
       // Llama a tu función que procesa el archivo
       await window.ladrilleroAPI.checkFPMG2((progressData) =>{
-        console.log('Progreso:', progressData);
         updateModal(progressData)
       });
       showWaitingProcessLadrillo(false)

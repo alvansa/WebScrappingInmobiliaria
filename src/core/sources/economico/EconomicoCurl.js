@@ -169,7 +169,7 @@ class EconomicoCurl {
                     await this.rotateUserAgent();
                 }
 
-                console.log(`🔁 Intento ${attempt + 1}/${maxRetries}`);
+                logger.debug(`🔁 Intento ${attempt + 1}/${maxRetries}`);
 
                 const config = {
                     url: url,
@@ -192,24 +192,22 @@ class EconomicoCurl {
                 if (!description) {
                     throw new Error('Descripción no encontrada en el HTML');
                 }
-
-                console.log("Descripción obtenida exitosamente");
                 return description;
 
             } catch (error) {
-                console.error(`Error en intento ${attempt + 1}:`, error.message);
+                logger.error(`Error en intento ${attempt + 1}:`, error.message);
 
                 const status = error.response && error.response.status;
 
                 // 404 => la URL no existe (o cambió el esquema): no reintentar.
                 if (status === 404) {
-                    console.error(`URL inexistente (HTTP 404) — revisar esquema /search/: ${url}`);
+                    logger.error(`URL inexistente (HTTP 404) — revisar esquema /search/: ${url}`);
                     return null;
                 }
                 // 403 directo => nginx rechaza la ruta (esquema de URL viejo): no reintentar.
                 // 403 por proxy => la IP del proxy está bloqueada por ASN: rota a la siguiente.
                 if (status === 403 && !viaProxy) {
-                    console.error(`URL rechazada (HTTP 403 directo) — revisar esquema /search/: ${url}`);
+                    logger.error(`URL rechazada (HTTP 403 directo) — revisar esquema /search/: ${url}`);
                     return null;
                 }
 
@@ -217,7 +215,7 @@ class EconomicoCurl {
 
                 if (retryable) {
                     const backoffTime = Math.pow(2, attempt) * 2000;
-                    console.log(`Esperando ${backoffTime/1000}s y ${viaProxy ? 'rotando proxy' : 'pasando a proxy'}...`);
+                    logger.debug(`Esperando ${backoffTime/1000}s y ${viaProxy ? 'rotando proxy' : 'pasando a proxy'}...`);
                     await delay(backoffTime);
                     attempt++;
                 } else {
@@ -232,7 +230,7 @@ class EconomicoCurl {
     async rotateUserAgent() {
         const randomUA = listUserAgents[Math.floor(Math.random() * listUserAgents.length)];
         this.axiosInstance.defaults.headers['User-Agent'] = randomUA;
-        console.log(`User-Agent rotado: ${randomUA.substring(0, 50)}...`);
+        logger.debug(`User-Agent rotado: ${randomUA.substring(0, 50)}...`);
     }
 
     // PARA PÁGINAS PRINCIPALES (lista de casos)
@@ -279,7 +277,7 @@ class EconomicoCurl {
             return casos;
         } catch (error) {
             const status = error.response && error.response.status;
-            console.error(`Error extrayendo casos (intento ${attempt + 1}/${maxRetries}, HTTP ${status || error.code || error.message}): ${url}`);
+            logger.error(`Error extrayendo casos (intento ${attempt + 1}/${maxRetries}, HTTP ${status || error.code || error.message}): ${url}`);
             if (status === 404) return [];
             await delay(Math.pow(2, attempt) * 2000);
         }

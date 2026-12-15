@@ -1,6 +1,7 @@
 const {procesarDatosRemate} = require('./datosRemateEmol.js');
 const Caso = require('#models/caso/caso.js');
 const process = require('process');
+const {logger} = require('#utils/logger.js')
 
 
 function testTexto(){
@@ -10,10 +11,9 @@ function testTexto(){
         testCaso.texto = texto;
         procesarDatosRemate(testCaso); 
         const casoObjt = testCaso.toObject();
-        console.log("Caso: ",casoObjt);
         return casoObjt;
     }catch(error){
-        console.error('Error al obtener resultados:', error);
+        logger.error('Error al obtener resultados:', error);
         return null;
     }
 }
@@ -26,14 +26,14 @@ function testTextoArgs(texto){
         const casoObjt = testCaso.toObject();
         return casoObjt;
     }catch(error){
-        console.error('Error al obtener resultados:', error);
+        logger.error('Error al obtener resultados:', error);
         return null;
     }
 
 }
 
 function use(){
-    console.log(`
+    logger.info(`
        Uso : node testEconomico.js
         -h : ayuda
         -l : probar el link fijo en el codigo
@@ -51,7 +51,6 @@ function use(){
 
 async function main(){
     const args = process.argv.slice(2);
-    console.log(args);
     if(args.length === 0){
         use();
         return;
@@ -60,12 +59,6 @@ async function main(){
         use();
     }else if(args[0] === "-t"){
         testTexto();
-    }else if(args[0] === "-testMacal"){
-        console.log("Iniciando test de MacalService");
-        // const result = await MacalService.searchPropertiesWithFilters({
-        //     page: 1,
-        // });
-        // logger.info("Resultado de MacalService: ", result); 
     }else{
         use();
     }

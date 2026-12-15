@@ -58,7 +58,7 @@ class checkFPMG {
             this.obtainListSpreadSheet();
             obtainCorteJuzgadoNumbers(this.casos);
 
-            console.log("casos revisados : ", this.casos.length);
+            logger.debug(`casos revisados :  ${this.casos.length}`);
 
             this.sender.send('checkFPMG-progress', { type: 'status', message: `Obteniendo información de ${this.casos.length} casos...` });
 
@@ -196,10 +196,10 @@ class checkFPMG {
         const casosCambiados = this.casos.filter(caso => caso.hasChanged);
 
         if (casosCambiados.length === 0) {
-            console.log('⚠️ No hay casos con cambios para guardar');
+            logger.warn('⚠️ No hay casos con cambios para guardar');
             // return;
         }
-        console.log(`📊 Total casos cambiados: ${casosCambiados.length}`);
+        logger.debug(`📊 Total casos cambiados: ${casosCambiados.length}`);
 
         const nuevosDatos = [];
 
@@ -225,7 +225,7 @@ class checkFPMG {
             nuevosDatos.push(filaData);
             filasCopiadas++;
 
-            console.log(`✅ Copiada fila ${filasCopiadas}: ${caso.causa} - ${caso.juzgado}`);
+            logger.debug(`✅ Copiada fila ${filasCopiadas}: ${caso.causa} - ${caso.juzgado}`);
         }
 
         // 8. Crear el nuevo Worksheet solo con filas cambiadas
@@ -247,11 +247,11 @@ class checkFPMG {
 
         XLSX.writeFile(nuevoWb, rutaCompleta);
 
-        console.log('\n========================================');
-        console.log(`✅ ARCHIVO CREADO EXITOSAMENTE`);
-        console.log(`📁 Ubicación: ${rutaCompleta}`);
-        console.log(`📋 Total filas guardadas: ${filasCopiadas}`);
-        console.log('========================================\n');
+        logger.debug('\n========================================');
+        logger.debug(`✅ ARCHIVO CREADO EXITOSAMENTE`);
+        logger.debug(`📁 Ubicación: ${rutaCompleta}`);
+        logger.debug(`📋 Total filas guardadas: ${filasCopiadas}`);
+        logger.debug('========================================\n');
     }
 
     cambiarAnchoColumnas(ws) {
@@ -308,10 +308,10 @@ class checkFPMG {
         this.fechaLimite = fechaLimite;
         this.obtainListDeuda();
         if(this.casos.length == 0){
-            console.log('No hay casos de deuda para procesar');
+            logger.debug('No hay casos de deuda para procesar');
             return false;
         }
-        console.log(`Se encontraron ${this.casos.length} casos de deuda para procesar`);
+        logger.debug(`Se encontraron ${this.casos.length} casos de deuda para procesar`);
 
         obtainCorteJuzgadoNumbers(this.casos)
 
@@ -320,8 +320,6 @@ class checkFPMG {
         await this.processListDeuda(DEUDA);
 
         this.writeChangesDeuda();
-
-        console.log('Proceso de deuda listo')
         return true;
     }
 

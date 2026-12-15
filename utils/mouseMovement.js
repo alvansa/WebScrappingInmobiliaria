@@ -1,3 +1,5 @@
+const {logger} = require('#utils/logger.js')
+
 async function simulateRandomMouseMovement(page, duration = 3000, widthRange = 500) {
     try {
 
@@ -40,7 +42,7 @@ async function simulateRandomMouseMovement(page, duration = 3000, widthRange = 5
         // Iniciar el movimiento
         await moveRandomly();
     }catch(error){
-        console.log("Error al mover el mouse random", error.message);
+        logger.error("Error al mover el mouse random", error.message);
     }
 }
 module.exports = {simulateRandomMouseMovement}

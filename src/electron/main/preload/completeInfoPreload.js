@@ -1,4 +1,5 @@
 const { contextBridge, ipcRenderer } = require('electron');
+const {logger} = require('#utils/logger.js')
 
 contextBridge.exposeInMainWorld('completeInfoAPI', {
   openFileLocal: () => ipcRenderer.invoke('open-dialog-local'),
@@ -6,11 +7,11 @@ contextBridge.exposeInMainWorld('completeInfoAPI', {
   completeInfoFromExcel: async(filePath) => {
     try {
       const result = await ipcRenderer.invoke('complete-info-excel', filePath);
-      console.log("Resultados de la consulta en el preload :", result);
+      logger.debug("Resultados de la consulta en el preload :", result);
       alert('Listo')
       return result;
     } catch (error) {
-      console.error('Error al obtener información del Pjud:', error);
+      logger.warn(`Error al obtener información del Pjud: ${error}`);
       throw error; // Re-lanzar el error para manejarlo en el lugar donde se llama
     }
   },

@@ -3,6 +3,8 @@ const DataEnricher = require('./DataEnricher');
 const CasoBuilder = require('#models/caso/casoBuilder.js');
 const config = require('#config');
 
+const {logger} = require('#utils/logger.js')
+
 
 async function main(){
     const caso1 = new CasoBuilder(new Date(), 'PJUD', config.PJUD)
@@ -21,7 +23,7 @@ async function main(){
     enricher.enrichWithSpreadsheetData(casos, data);
 
     for(let caso of casos){
-        console.log(caso.toObject());
+        logger.info(caso.toObject());
     }
 
 }

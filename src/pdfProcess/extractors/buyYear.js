@@ -1,19 +1,18 @@
-const { isLawsuit, consoleDebug } = require('./utilsPdf');
+const { isLawsuit } = require('./utilsPdf');
 const convertWordToNumbers = require('#utils/convertWordToNumbers.js');
 const logger = require('#utils/logger.js')
 
 const regexMutuoHipotecario = /mutuo\s*hipotecario/i;
 
-function processBuyYear(text, debug = false) {
+function processBuyYear(text) {
     if (!text) return null;
-    consoleDebug(debug, `texto a procesar: ${text}`);
+    logger.debug(`texto a procesar: ${text}`);
     if (!regexMutuoHipotecario.exec(text) && !isLawsuit(text)) {
         const GPnormalizedInfo = adaptTextIfGP(text);
         if (!GPnormalizedInfo) {
-            // console.log("No se obtiene el ano del GP");
             return null;
         }
-        const anno = obtainBuyYear(GPnormalizedInfo, debug);
+        const anno = obtainBuyYear(GPnormalizedInfo);
         if (anno) {
             logger.debug(`-----------------\nanno: ${anno}\n-----------------`);
             return anno;
@@ -34,12 +33,12 @@ function adaptTextIfGP(texto) {
     const newText = texto.substring(0, endIndex);
     return newText;
 }
-function obtainBuyYear(texto, debug = false) {
+function obtainBuyYear(texto) {
     //Busca el anno por "adquirio por compra"
-    consoleDebug(debug, texto);
+    logger.debug(texto);
     let anno = obtainYearForm1(texto);
     if (anno) {
-        consoleDebug(debug, `anno encontrado por forma 1: ${anno}`);
+        logger.debug(`anno encontrado por forma 1: ${anno}`);
         return anno;
     }
     // Busca el anno por "con fecha"
@@ -50,19 +49,19 @@ function obtainBuyYear(texto, debug = false) {
     //Busca el anno por "registro de propiedad del año".
     anno = obtainFromRegistroPropiedad(texto);
     if (anno) {
-        consoleDebug(debug, `anno encontrado por registro de propiedad: ${anno}`);
+        logger.debug(`anno encontrado por registro de propiedad: ${anno}`);
         return anno;
     }
     //Busca el anno por Conservador
     anno = obtainFromConvervador(texto);
     if (anno) {
-        consoleDebug(debug, `anno encontrado por conservador: ${anno}`);
+        logger.debug(`anno encontrado por conservador: ${anno}`);
         return anno;
     }
     //Busca el anno por "inscripcion al año"
     anno = obtainYearFromInscripcion(texto);
     if (anno) {
-        consoleDebug(debug, `anno encontrado por inscripcion: ${anno}`);
+        logger.debug(`anno encontrado por inscripcion: ${anno}`);
         return anno;
     }
     return null;
